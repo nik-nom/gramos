@@ -1924,3 +1924,43 @@ body{background:#f5f8fc;color:#243a50;font-family:'Mukta','Noto Sans Devanagari'
 .sv-site .sv-profile-photo,.sv-site .sv-a-person img{width:132px;height:170px;border-radius:18px;object-fit:cover;object-position:center top}
 .sv-site .sv-profile-officials .sv66-profile-placeholder small,.sv-site .sv-a-person-placeholder .sv-a-role{background:#2860e8;color:white;border-radius:30px}
 @media(max-width:650px){.sv-site .sv-profile,.sv-site .sv-a-person{min-height:230px;padding:12px 8px}.sv-site .sv-profile-photo,.sv-site .sv-a-person img{height:125px;width:100px}.sv-services-page .sv-l-download{min-height:130px}}
+
+/* GramOS leadership editor */
+.gx-leadership-grid{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:16px;
+}
+.gx-leader-card{
+ display:flex;flex-direction:column;gap:12px;
+ min-width:0;padding:18px;background:#fff;
+ border:1px solid #dce5ef;border-radius:14px;
+ box-shadow:0 4px 16px #163a6010;
+}
+.gx-leader-card h3{font-size:16px;color:#124878;min-height:44px}
+.gx-leader-card img{
+ width:120px;height:140px;object-fit:cover;
+ border-radius:12px;margin-inline:auto;
+ background:#f1f5f9;
+}
+.gx-leader-card input{max-width:100%}
+.gx-leadership-save{
+ display:flex;flex-wrap:wrap;align-items:center;
+ gap:12px;padding:18px 0;
+}
+.gx-leader-card:focus-within{
+ border-color:#397ec1;
+ box-shadow:0 0 0 3px #397ec118;
+}
+@media(max-width:1100px){
+ .gx-leadership-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:680px){
+ .gx-leadership-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:no-preference){
+ .sv-profile{transition:box-shadow .3s ease,transform .3s ease}
+ .sv-profile:hover{transform:translateY(-3px);box-shadow:0 10px 24px #12365b18}
+ .sv-profile-dot{transition:background .25s ease,transform .25s ease}
+ .gx-leader-card{transition:border-color .2s,box-shadow .2s}
+}

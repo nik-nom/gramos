@@ -1,6 +1,6 @@
 import {api,accessRole,getSession} from './data.js?v=6.9.3';
-const renderPublic=async(...args)=>(await import('./public.js?v=6.9.8')).renderPublic(...args);
-import {renderAdmin,submitAdminForm,adminAction,imageUpload,documentUpload,excelUpload} from './admin.js?v=6.10.4-carousel2';
+const renderPublic=async(...args)=>(await import('./public.js?v=6.10.5-leadership1')).renderPublic(...args);
+import {renderAdmin,submitAdminForm,adminAction,imageUpload,documentUpload,excelUpload} from './admin.js?v=6.10.5-leadership1';
 import {previewCSV} from './admin-experience.js?v=6.9.3';
 import {esc,notif} from './utils.js?v=6.9.3';
 
@@ -255,6 +255,15 @@ app.addEventListener('click',async e=>{
      const next=action==='profile-dot'?Number(actionButton.dataset.index):(old+(action==='profile-next'?1:-1)+pages.length)%pages.length;
      if(!Number.isInteger(next)||next<0||next>=pages.length)return;
      slider.dataset.index=String(next);pages.forEach((page,i)=>page.hidden=i!==next);
+ if(!reducedMotion()&&old!==next){
+  pages[next].querySelectorAll('.sv-profile').forEach((card,i)=>{
+   card.getAnimations?.().forEach(a=>a.cancel());
+   card.animate?.([
+    {opacity:0,transform:'translateY(12px)'},
+    {opacity:1,transform:'translateY(0)'}
+   ],{duration:420,delay:i*70,easing:'cubic-bezier(.22,1,.36,1)'});
+  });
+ }
      slider.querySelectorAll('.sv-profile-dot').forEach((dot,i)=>dot.setAttribute('aria-pressed',String(i===next)));return;
    }
    if(action==='sv-prev'||action==='sv-next'||action==='sv-dot'){
@@ -265,6 +274,10 @@ app.addEventListener('click',async e=>{
      const oldIndex=Number(slider.dataset.index)||0;
      const nextIndex=action==='sv-dot'?Number(actionButton.dataset.index):(oldIndex+(action==='sv-next'?1:-1)+slides.length)%slides.length;
      slider.dataset.index=String(nextIndex);
+ if(!reducedMotion()&&oldIndex!==nextIndex&&slides[nextIndex]){
+  const photo=slides[nextIndex].querySelector('img');
+  photo?.animate?.([{opacity:.7},{opacity:1}],{duration:600,easing:'ease-out'});
+ }
      slides.forEach((slide,i)=>{slide.classList.toggle('active',i===nextIndex);slide.setAttribute('aria-hidden',String(i!==nextIndex));});
      slider.querySelectorAll('.sv-slide-dots button').forEach((dot,i)=>{dot.classList.toggle('active',i===nextIndex);dot.setAttribute('aria-pressed',String(i===nextIndex));});
      return;
@@ -402,7 +415,7 @@ app.addEventListener('change',async e=>{
 
 app.addEventListener('submit',async e=>{
  const form=e.target;
- if(!['domainForm','googleVerifyForm','grantSuperAdminForm','navbarBrandingForm','homeForm','footerForm','seoSettingsForm','contactSettingsForm','loginForm','recoverPasswordForm','setPasswordForm','settingsForm','aboutSettingsForm','serviceSettingsForm','projectSettingsForm','schemeSettingsForm','beneficiarySettingsForm','noticeSettingsForm','newsSettingsForm','gallerySettingsForm','createVillageForm','createStaffLoginForm','clientRecordForm','contentForm','staffAccessForm','visitorForm'].includes(form.id))return;
+ if(!['domainForm','googleVerifyForm','grantSuperAdminForm','navbarBrandingForm','homeForm','footerForm','seoSettingsForm','contactSettingsForm','loginForm','recoverPasswordForm','setPasswordForm','settingsForm','aboutSettingsForm','serviceSettingsForm','projectSettingsForm','schemeSettingsForm','beneficiarySettingsForm','noticeSettingsForm','newsSettingsForm','gallerySettingsForm','createVillageForm','createStaffLoginForm','clientRecordForm','leadershipForm','contentForm','staffAccessForm','visitorForm'].includes(form.id))return;
  e.preventDefault();
  if(form.querySelector('[data-uploading="true"]')){notif('Image upload is still in progress. Save after it finishes.',true);return;}
  const button=e.submitter||form.querySelector('[type="submit"]');if(button?.disabled)return;

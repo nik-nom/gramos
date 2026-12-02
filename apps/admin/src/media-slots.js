@@ -16,3 +16,18 @@ export function missingMediaSlots(slots,records){
 export function portraitPlaceholder(slot,preview){return slot?.sample_image||'/assets/placeholders/portrait.svg';}
 
 export function realMediaURL(raw){const value=String(raw||'').trim();if(!value)return '';try{const u=new URL(value,globalThis.location?.origin||'https://local.invalid');if(u.origin===(globalThis.location?.origin||'https://local.invalid')&&(/\/assets\/placeholders\//.test(u.pathname)||/\/assets\/(gp-mark|mark|landscape)\.svg$/.test(u.pathname)))return '';}catch{}return value;}
+
+export const leadershipPositions=[
+ ['leaders','chief-minister','मुख्यमंत्री','Chief Minister'],
+ ['leaders','minister-1','उपमुख्यमंत्री','Deputy Chief Minister'],
+ ['leaders','minister-2','उपमुख्यमंत्री','Deputy Chief Minister'],
+ ['leaders','minister-3','ग्रामविकास मंत्री','Rural Development Minister'],
+ ['leaders','minister-4','ग्रामविकास राज्यमंत्री','Minister of State, Rural Development'],
+ ['leaders','minister-5','प्रधान सचिव ग्रामविकास विभाग','Principal Secretary, Rural Development'],
+ ['officials','official-1','सरपंच','Sarpanch'],
+ ['officials','official-2','उपसरपंच','Deputy Sarpanch'],
+ ['officials','official-3','ग्रामपंचायत अधिकारी','Gram Panchayat Officer']
+].map(([kind,slug,subtitle_mr,subtitle_en],i)=>({
+ kind,slug,subtitle_mr,subtitle_en,
+ sort_order:i<6?i:i-6
+}));

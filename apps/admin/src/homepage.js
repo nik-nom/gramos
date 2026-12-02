@@ -6,7 +6,7 @@
 import {esc,loc,icon,imageURL,safeLink,formatDate} from './utils.js?v=6.9.3';
 import {socialUrl,SOCIAL_FIELDS} from './social.js?v=6.9.3';
 import {MARATHI_SOCIAL_HEADING,platformLegalNotice} from './branding.js?v=6.9.3';
-import {officialSlots,leaderSlots,slideSlots,gallerySlots,missingMediaSlots,portraitPlaceholder,realMediaURL} from './media-slots.js?v=6.9.3';
+import {officialSlots,leaderSlots,slideSlots,gallerySlots,missingMediaSlots,portraitPlaceholder,realMediaURL,leadershipPositions} from './media-slots.js?v=6.10.5-leadership1';
 import {renderPageElements} from './page-elements.js?v=6.9.3';
 const tr=(l,m,e)=>l==='mr'?m:e;
 const get=(v,k,l)=>String(v.site_settings?.[`${k}_${l}`]||v.site_settings?.[`${k}_${l==='mr'?'en':'mr'}`]||'');
@@ -55,13 +55,18 @@ function notices(v,items,l){return `<aside class="sv-notices">${heading('🔔 '+
 function galleryNotice(v,items,l){return `<section class="sv-wrap sv-gallery-row"><div class="sv-gallery-area">${heading(get(v,'gallery_heading',l)||label('gallery',l))}${carousel('svGallery',by(items,'gallery').filter(x=>imageURL(realMediaURL(x.image_url))),'sv-gallery-carousel',l,v._templatePreview)}<div class="sv-center">${pill(v,'gallery',l,tr(l,'सर्व फोटो पहा','View all photos'))}</div></div>${notices(v,items,l)}</section>`;}
 export function peopleCards(v,items,kind,l){
  const saved=by(items,kind);
- const slots=kind==='leaders'?leaderSlots:officialSlots;
- const missing=kind==='leaders'?missingMediaSlots(slots,saved):['representatives','staff'].flatMap(group=>missingMediaSlots(slots.filter(x=>x.details.about_group===group),saved.filter(x=>(x.details?.about_group||'representatives')===group)));
- const list=[...saved,...missing.map(slot=>({...slot,_placeholder:true}))];
+
+  const slots=leadershipPositions.filter(p=>p.kind===kind);
+  const list=slots.map(p=>{
+   const x=saved.find(r=>r.slug===p.slug);
+   return x?{...x,subtitle_mr:p.subtitle_mr,subtitle_en:p.subtitle_en}
+    :{...p,_placeholder:true};
+  });
+  list.push(...saved.filter(x=>!slots.some(p=>p.slug===x.slug)));
  const card=x=>{if(x._placeholder){const sample=Boolean(x.sample_image);return `<article class="sv-profile sv66-profile-placeholder"><img class="sv-profile-photo" src="${portraitPlaceholder(x,sample)}" alt="" width="132" height="170" loading="lazy" decoding="async"><strong>${sample?tr(l,'नमुना फोटो — प्रत्यक्ष पदाधिकारी नाही','Sample photo — not actual officeholder'):tr(l,'नाव अद्याप उपलब्ध नाही','Name not available')}</strong><small>${esc(loc(x,'subtitle',l)||tr(l,'पद उपलब्ध नाही','Designation not available'))}</small></article>`;}
  return `<a class="sv-profile" href="${linkFor(v,kind==='leaders'?'leaders':'staff')}">${img(imageURL(x.image_url)||'/assets/placeholders/portrait.svg',`class="sv-profile-photo" alt="${esc(loc(x,'title',l))}" width="132" height="170"`)}<strong>${esc(loc(x,'title',l))}</strong><small>${esc(loc(x,'subtitle',l))}</small></a>`;};
  if(kind!=='leaders'||list.length<=3)return `<div class="sv-profile-grid sv-profile-${kind}">${list.map(card).join('')}</div>`;
- const groups=[];for(let i=0;i<list.length;i+=3){const start=Math.min(i,list.length-3);groups.push(list.slice(start,start+3));}
+ const groups=[];for(let i=0;i<list.length;i+=3){groups.push(list.slice(i,i+3));}
  return `<div class="sv-profile-carousel" id="svLeaders" data-index="0" role="region" aria-label="${esc(label('leaders',l))}" tabindex="0">${groups.map((group,i)=>`<div class="sv-profile-grid sv-profile-leaders sv-profile-page" ${i?'hidden':''}>${group.map(card).join('')}</div>`).join('')}<div class="sv-profile-controls"><button type="button" data-action="profile-prev" aria-label="${tr(l,'मागील','Previous')}">‹</button>${groups.map((_,i)=>`<button type="button" data-action="profile-dot" data-index="${i}" aria-pressed="${i===0}" aria-label="${tr(l,'गट','Group')} ${i+1}" class="sv-profile-dot"></button>`).join('')}<button type="button" data-action="profile-next" aria-label="${tr(l,'पुढील','Next')}">›</button></div></div>`;
 }
 function leaderColumns(v,items,l){

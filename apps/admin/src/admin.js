@@ -10,12 +10,12 @@ import {FIXED_DUTIES,FIXED_MISSION_MR,FIXED_VALUES_MR} from './about-reference.j
 import {referenceServices,referenceSteps,referenceForms,referenceLinks,referenceFormsPaths,canonicalFormURL} from './services-reference.js?v=6.9.3';
 import {referenceSchemes} from './schemes-reference.js?v=6.9.3';
 import {referenceRTI} from './notices-reference.js?v=6.9.3';
-import {officialSlots,slideSlots,gallerySlots,missingMediaSlots,realMediaURL} from './media-slots.js?v=6.9.3';
+import {officialSlots,slideSlots,gallerySlots,missingMediaSlots,realMediaURL,leadershipPositions} from './media-slots.js?v=6.10.5-leadership1';
 import {referenceLeaderCards} from './demo.js?v=6.9.3';
 import {SOCIAL_FIELDS,validateSocialSettings} from './social.js?v=6.9.3';
 import {platformLegalNotice} from './branding.js?v=6.9.3';
 import {PAGE_TARGETS,ELEMENT_TYPES} from './page-elements.js?v=6.9.3';
-import {newVillagePage,clientsPage,staffPage,createVillageWithClient,saveClientRecord,createStaffLogin,exportClients} from './client-admin.js?v=6.9.3';
+import {newVillagePage,clientsPage,staffPage,createVillageWithClient,saveClientRecord,createStaffLogin,exportClients} from './client-admin.js?v=6.10.5-leadership1';
 import {recentAdminActivity,csvImportPage,downloadCSVTemplate,commitCSVImport} from './admin-experience.js?v=6.9.3';
 import {CSV_KINDS} from './admin-csv.mjs?v=6.9.3';
 
@@ -63,7 +63,7 @@ export async function renderAdmin(route,lang,role,user){
  const working=withVillageDraft(village,draft?.changes);
  const base=`/admin/villages/${esc(vId)}`;
  const nav=(path,mr,en,glyph)=>`<a class="${path===section||path===`${section}/${kind}`||(path==='overview'&&section==='overview')||(path==='settings'&&section==='settings')||(section==='content'&&path===safeParent(kind,new URLSearchParams(location.search)))?'selected':''}" href="${base}/${path}">${icon(glyph)}<span>${tr(lang,mr,en)}</span></a>`;
- const sidebar=`<aside class="admin-sidebar admin-sidebar-v42 gx62-sidebar" aria-label="Village navigation"><a class="sidebar-back" href="/admin">← ${tr(lang,'सर्व गावे','All websites')}</a><div class="sidebar-village"><h3>${esc(loc(village,'name',lang)||village.slug)}</h3>${pill(village.status)}</div><details class="gx62-navigation" open><summary>${tr(lang,'मेनू','Menu')}</summary><nav class="gx62-nav-items">${reviewerOnly?nav('submissions','आलेले अर्ज','Received forms','mail'):`${nav('overview','आढावा','Overview','home')}${nav('submissions','आलेले अर्ज','Received forms','mail')}<p class="sidebar-label">${tr(lang,'वेबसाइटची पाने','Website pages')}</p>${nav('photos','फोटो बदला','Change photos','image')}${nav('home','मुख्यपृष्ठ','Homepage','home')}${nav('about','गावाबद्दल','About & officials','users')}${nav('services','लोकसेवा','Services','document')}${nav('content/service_forms','PDF अर्ज','PDF forms','document')}${nav('schemes','योजना','Schemes','document')}${nav('projects','विकासकामे','Projects','document')}${nav('news','बातम्या','News','document')}${nav('notices','सूचना','Notices','bell')}${nav('gallery','गॅलरी','Gallery','image')}${nav('contact','संपर्क','Contact','mail')}<details class="gx62-nav-settings" ${['settings','branding','footer','domains','seo','members'].includes(section)?'open':''}><summary>${tr(lang,'सेटिंग्ज','Settings')}</summary>${nav('settings','गाव माहिती','Village details','settings')}${nav('branding','वरचा लोगो','Header logo','image')}${nav('footer','तळाचे लोगो','Footer & logos','image')}${nav('content/pages','इतर पाने','Custom pages','document')}${nav('content/page_elements','नवीन घटक','Page elements','plus')}${role.admin?`${nav('domains','वेबसाइटचा पत्ता','Change website URL','globe')}${nav('seo','Google शोध','Google & SEO','document')}${nav('members','परवानग्या','Permissions','users')}<a href="/admin/staff">${icon('users')} ${tr(lang,'कर्मचारी','Staff accounts')}</a><a href="/admin/clients">${icon('document')} ${tr(lang,'ग्राहक','Customers')}</a>`:''}</details><a href="/v/${esc(village.slug)}?preview=1" target="_blank" rel="noopener noreferrer">${icon('arrow')} ${tr(lang,'वेबसाइट पहा','Preview website')} ↗</a>`}</nav></details></aside>`;
+ const sidebar=`<aside class="admin-sidebar admin-sidebar-v42 gx62-sidebar" aria-label="Village navigation"><a class="sidebar-back" href="/admin">← ${tr(lang,'सर्व गावे','All websites')}</a><div class="sidebar-village"><h3>${esc(loc(village,'name',lang)||village.slug)}</h3>${pill(village.status)}</div><details class="gx62-navigation" open><summary>${tr(lang,'मेनू','Menu')}</summary><nav class="gx62-nav-items">${reviewerOnly?nav('submissions','आलेले अर्ज','Received forms','mail'):`${nav('overview','आढावा','Overview','home')}${nav('submissions','आलेले अर्ज','Received forms','mail')}<p class="sidebar-label">${tr(lang,'वेबसाइटची पाने','Website pages')}</p>${nav('photos','फोटो बदला','Change photos','image')}${nav('home','मुख्यपृष्ठ','Homepage','home')}${nav('content/leaders','मंत्री व पदाधिकारी','Ministers & Officials','users')}${nav('about','गावाबद्दल','About & officials','users')}${nav('services','लोकसेवा','Services','document')}${nav('content/service_forms','PDF अर्ज','PDF forms','document')}${nav('schemes','योजना','Schemes','document')}${nav('projects','विकासकामे','Projects','document')}${nav('news','बातम्या','News','document')}${nav('notices','सूचना','Notices','bell')}${nav('gallery','गॅलरी','Gallery','image')}${nav('contact','संपर्क','Contact','mail')}<details class="gx62-nav-settings" ${['settings','branding','footer','domains','seo','members'].includes(section)?'open':''}><summary>${tr(lang,'सेटिंग्ज','Settings')}</summary>${nav('settings','गाव माहिती','Village details','settings')}${nav('branding','वरचा लोगो','Header logo','image')}${nav('footer','तळाचे लोगो','Footer & logos','image')}${nav('content/pages','इतर पाने','Custom pages','document')}${nav('content/page_elements','नवीन घटक','Page elements','plus')}${role.admin?`${nav('domains','वेबसाइटचा पत्ता','Change website URL','globe')}${nav('seo','Google शोध','Google & SEO','document')}${nav('members','परवानग्या','Permissions','users')}<a href="/admin/staff">${icon('users')} ${tr(lang,'कर्मचारी','Staff accounts')}</a><a href="/admin/clients">${icon('document')} ${tr(lang,'ग्राहक','Customers')}</a>`:''}</details><a href="/v/${esc(village.slug)}?preview=1" target="_blank" rel="noopener noreferrer">${icon('arrow')} ${tr(lang,'वेबसाइट पहा','Preview website')} ↗</a>`}</nav></details></aside>`;
  
  const main=isHub?'':section==='import'&&CSV_KINDS.includes(kind)?csvImportPage(village,kind,lang):section==='overview'?overviewEditor(village,lang,items,draft,role):section==='photos'?photosEditor(village,lang):section==='home'?homeEditor(working,lang):section==='branding'?navbarBrandingEditor(working,lang):section==='footer'?footerEditor(working,lang):section==='settings'?settings(working,lang,role):section==='domains'&&role.admin?await domainsEditor(village,lang):section==='seo'&&role.admin?await seoEditor(working,lang,village):section==='about'?aboutEditor(working,lang):section==='services'?servicesEditor(working,lang):section==='projects'?projectsEditor(working,lang):section==='schemes'?schemesEditor(working,lang):section==='news'?newsEditor(working,lang):section==='gallery'?galleryEditor(working,lang):section==='contact'?contactEditor(working,lang):section==='notices'?noticesEditor(working,lang):section==='content'&&kinds.includes(kind)?await contentEditor(village,items,kind,lang):section==='submissions'?await inbox(village,lang,!role.admin&&!role.editorIds?.includes(vId)):section==='members'&&role.admin?await membersEditor(village,lang):`<div class="empty-data">Page not found</div>`;
  const parent=section==='content'||section==='import'?safeParent(kind,params):section;
@@ -452,7 +452,48 @@ function projectsEditor(v,lang){
  <form id="projectSettingsForm" data-id="${esc(v.id)}"><div class="form-grid">${fields.map(([k,title])=>field(k,title,ss[k]||'',{textarea:k.includes('intro')||k.includes('empty'),rows:3,wide:k.includes('intro')})).join('')}</div><div class="settings-actions"><button type="submit" class="btn btn-dark">${tr(lang,'बदल जतन करा','Save project page')}</button></div></form></section>
  <section class="admin-panel"><div class="panel-heading"><h2>${tr(lang,'फोटो व प्रकल्पांची नोंद','Project records and photos')}</h2></div><div class="sv-about-admin-links"><a class="button-lite" href="/admin/villages/${esc(v.id)}/content/projects"><strong>${tr(lang,'प्रकल्प जोडा / संपादित करा','Add / edit projects')}</strong><small>${tr(lang,'फोटो, नाव, योजना, वर्ष, स्थान आणि स्थिती निवडा.','Upload an image, edit project information and choose Ongoing / Completed / Upcoming.')}</small> →</a></div></section></div>`;
 }
+function leadershipEditor(v,rows,lang){
+ const base='/admin/villages/'+esc(v.id);
+ const t=(mr,en)=>tr(lang,mr,en);
+
+ const card=p=>{
+  const x=rows.find(r=>r.kind===p.kind&&r.slug===p.slug&&!r.deleted_at)||{};
+  const k=p.slug;
+  return `<article class="gx-leader-card">
+   <h3>${esc(t(p.subtitle_mr,p.subtitle_en))}</h3>
+   <img src="${esc(imageURL(x.image_url)||'/assets/placeholders/portrait.svg')}" alt="" width="120" height="140">
+   <input type="hidden" name="${k}-id" value="${esc(x.id||'')}">
+   <input type="hidden" name="${k}-version" value="${esc(x.updated_at||'')}">
+   ${field(k+'-mr',t('पूर्ण नाव — मराठी','Full name — Marathi'),x.title_mr||'')}
+   ${field(k+'-en',t('पूर्ण नाव — इंग्रजी','Full name — English'),x.title_en||'')}
+   <label class="field">${t('फोटो बदला','Upload / replace photo')}
+   <input type="file" name="${k}-photo" accept="image/jpeg,image/png,image/webp"></label>
+   <label><input type="checkbox" name="${k}-remove"> ${t('फोटो काढा','Remove photo')}</label>
+   <label><input type="checkbox" name="${k}-publish" ${x.status==='draft'?'':'checked'}> ${t('वेबसाइटवर दाखवा','Published')}</label>
+   </article>`;
+ };
+
+ return `<div class="admin-page-top">
+ <div><h1>${t('मंत्री व पदाधिकारी','Ministers & Officials')}</h1>
+ <p>${t('नाव आणि फोटो बदलून जतन करा.','Change the names and photos, then save.')}</p></div>
+ <a class="button-lite" href="/v/${esc(v.slug)}?preview=1" target="_blank" rel="noopener">Preview</a></div>
+ <form id="leadershipForm" data-id="${esc(v.id)}">
+ <section class="admin-panel"><h2>${t('माननीय मंत्री व पदाधिकारी','State leadership')}</h2>
+ <div class="gx-leadership-grid">${leadershipPositions.filter(p=>p.kind==='leaders').map(card).join('')}</div></section>
+ <section class="admin-panel"><h2>${t('ग्रामपंचायत पदाधिकारी आणि कर्मचारी','Village officials')}</h2>
+ <div class="gx-leadership-grid">${leadershipPositions.filter(p=>p.kind==='officials').map(card).join('')}</div></section>
+ <div class="gx-leadership-save"><button type="submit" class="btn btn-dark">${t('सर्व बदल जतन करा','Save all changes')}</button>
+ <a class="button-lite" href="${base}/content/leaders?advanced=1">Advanced: Ministers</a>
+ <a class="button-lite" href="${base}/content/officials?advanced=1">Advanced: Officials</a></div></form>`;
+}
 async function contentEditor(v,items,kind,lang){
+ const lp=new URLSearchParams(location.search);
+ if(['leaders','officials'].includes(kind)&&
+ !['advanced','edit','new','template','trash','category','page'].some(k=>lp.has(k))){
+ const rows=await call(api.from('content_items').select('*').eq('village_id',v.id).in('kind',['leaders','officials']));
+ return leadershipEditor(v,rows,lang);
+ }
+
  const params=new URLSearchParams(location.search),trash=params.get('trash')==='1';
  const allEntries=trash?await call(api.from('content_items').select('*').eq('village_id',v.id).eq('kind',kind).not('deleted_at','is',null).order('deleted_at',{ascending:false})):items.filter(i=>i.kind===kind);
  const category=categoryFor(kind,params),categoryConfig=recordCategories[kind];
@@ -562,11 +603,91 @@ async function domainsEditor(v,lang){
  <p class="small-muted">${tr(lang,'डोमेन पडताळणी पूर्ण होईपर्यंत जुन्या गावाच्या लिंकवरच वेबसाइट चालेल.','The original village link continues working until Vercel ownership and DNS verification succeed.')}</p></section>`;
 }
 
+async function saveLeadership(form,route,rerender){
+ const v=form.dataset.id;
+ if(route[2]!==v)throw Error('Invalid village');
+ const fd=new FormData(form);
+ const rows=await call(api.from('content_items')
+ .select('*').eq('village_id',v)
+ .in('kind',['leaders','officials']));
+
+ const pending=[];
+
+ for(const p of leadershipPositions){
+  const k=p.slug;
+  const mr=String(fd.get(k+'-mr')||'').trim();
+  const en=String(fd.get(k+'-en')||'').trim();
+  const file=fd.get(k+'-photo');
+  const remove=fd.has(k+'-remove');
+  const status=fd.has(k+'-publish')?'published':'draft';
+
+  const changed=[k+'-mr',k+'-en'].some(n=>{
+   const input=form.elements.namedItem(n);
+   return input.value.trim()!==input.defaultValue.trim();
+  })||Boolean(file?.size)||remove||
+  form.elements.namedItem(k+'-publish').checked!==
+  form.elements.namedItem(k+'-publish').defaultChecked;
+
+  if(!changed)continue;
+  if(!mr&&!en)throw Error('Enter a name for '+p.subtitle_en);
+  if(remove&&file?.size)throw Error('Choose upload OR remove for '+p.subtitle_en);
+
+  const matches=rows.filter(r=>r.kind===p.kind&&r.slug===k);
+  if(matches.length>1)throw Error('Duplicate records: '+k);
+  const x=matches[0];
+
+  if(x?.deleted_at)throw Error('Restore the archived record first: '+k);
+  if(String(x?.id||'')!==String(fd.get(k+'-id')||'')||
+  String(x?.updated_at||'')!==String(fd.get(k+'-version')||''))
+   throw Error('Record changed. Refresh and try again: '+k);
+
+  const payload={
+   title_mr:mr,title_en:en,
+   subtitle_mr:p.subtitle_mr,
+   subtitle_en:p.subtitle_en,
+   sort_order:p.sort_order,status,
+   image_url:remove?'':(x?.image_url||'')
+  };
+
+  if(p.kind==='officials')payload.details={
+   ...(x?.details||{}),
+   about_group:k==='official-3'?'staff':'representatives'
+  };
+  pending.push({p,x,payload,file});
+ }
+
+ for(const item of pending){
+  if(item.file?.size)
+   item.payload.image_url=await uploadPublicImage(item.file,v);
+ }
+
+ let saved=0;
+ try{
+  for(const {p,x,payload} of pending){
+   const q=x?api.from('content_items').update(payload)
+    .eq('id',x.id).eq('village_id',v).eq('kind',p.kind)
+    .is('deleted_at',null)
+    :api.from('content_items').insert({
+     ...payload,village_id:v,kind:p.kind,slug:p.slug
+    });
+
+   const result=await call(q.select('id'));
+   if(result?.length!==1)throw Error('Could not save '+p.slug);
+   saved++;
+  }
+ }catch(error){
+  throw Error(saved+' records saved. Refresh before retrying. '+error.message);
+ }
+
+ notif(saved+' leadership records saved');
+ rerender();
+}
 export async function submitAdminForm(form,route,role,navigate,rerender){
  if(!api) throw new Error('Supabase is not configured');
  if(form.id!=='loginForm' && form.id!=='recoverPasswordForm' && form.id!=='setPasswordForm' && form.id!=='createVillageForm' && form.id!=='createStaffLoginForm' && form.id!=='grantSuperAdminForm' && !role.admin && !role.editorIds?.includes(form.dataset.id))throw new Error('Your account cannot edit this village.');
  const fd=new FormData(form); const get=k=>String(fd.get(k)||'').trim();
  const asDraft=form.dataset?.saveMode==='draft';
+ if(form.id==='leadershipForm'){await saveLeadership(form,route,rerender);return;}
  if(form.id==='recoverPasswordForm'){
    const email=get('email').toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error('Enter a valid email address.');
    const {error}=await api.auth.resetPasswordForEmail(email,{redirectTo:`${location.origin}/admin/security`});
