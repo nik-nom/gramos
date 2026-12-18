@@ -36,7 +36,7 @@ export default async function handler(req,res){
  const fullName=String(body.name||'').trim();const email=String(body.email||'').trim().toLowerCase();
  const password=String(body.password||'');
  if(body.confirmed_recipient!=='true')return json(res,400,{error:'Confirm you verified the recipient and their email address before creating an account'});
- if(!uuid(villageId)||!['editor','reviewer'].includes(role)||fullName.length<2||fullName.length>120||
+ if(!uuid(villageId)||!['editor','reviewer','content_editor'].includes(role)||fullName.length<2||fullName.length>120||
     !EMAIL.test(email)||email.length>254||password.length<14||password.length>128)
   return json(res,400,{error:'Select village, Admin or User, and provide a valid name, email and a password of 14+ characters'});
  let newUserId;

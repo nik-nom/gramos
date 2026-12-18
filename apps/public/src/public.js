@@ -1,14 +1,14 @@
 import {applyPublicMetadata} from './seo.js?v=6.9.4';
 import {renderContactPage} from './contact.js?v=6.9.3';
-import {renderNewsPage,renderNewsDetail} from './news.js?v=6.9.3';
-import {renderGalleryPage} from './gallery.js?v=6.9.3';
-import {renderAboutPage} from './about.js?v=6.9.3';
+import {renderNewsPage,renderNewsDetail} from './news.js?v=6.10.8-visual1';
+import {renderGalleryPage} from './gallery.js?v=6.10.8-visual1';
+import {renderAboutPage} from './about.js?v=6.10.8-visual1';
 import {renderServicesPage} from './services.js?v=6.9.3';
-import {renderProjectsPage} from './projects.js?v=6.9.3';
+import {renderProjectsPage} from './projects.js?v=6.10.8-visual1';
 import {renderSchemesPage,renderYojanaBeneficiariesPage} from './schemes.js?v=6.9.3';
 import {renderBeneficiariesPage} from './beneficiaries.js?v=6.9.3';
 import {renderNoticesPage} from './notices.js?v=6.9.3';
-import {renderShamvadiHomepage,homeHeader,homeFooter,homeBottomLogo,peopleCards} from './homepage.js?v=6.9.8';
+import {renderShamvadiHomepage,homeHeader,homeFooter,homeBottomLogo,peopleCards} from './homepage.js?v=6.10.8-visual1';
 // GramOS – Shamvadi-inspired blue Gram Panchayat public template.
 // Original code and styling; content and page sequence based on the public reference shamvadi.gpweb.in.
 import {esc,loc,icon,imageURL,safeLink,formatDate} from './utils.js?v=6.9.3';

@@ -1,5 +1,5 @@
 /** GramOS v4.9 — one village per customer; records persist in Supabase, not in Vercel filesystem. */
-import {api,call,adminVillages} from './data.js?v=6.9.3';
+import {api,call,adminVillages} from './data.js?v=6.10.8-visual1';
 import {esc,loc,notif} from './utils.js?v=6.9.3';
 import {clientsCSV,clientsXLSX} from './client-export.mjs?v=6.9.3';
 const tr=(l,m,e)=>l==='mr'?m:e;
@@ -51,7 +51,7 @@ export async function staffPage(lang,role){
  return `<main class="admin-shell container admin-v49-workspace"><div class="admin-page-top"><div><p class="eyebrow">ACCOUNTS / SUPER ADMIN</p><h1>${tr(lang,'नवीन Admin / User लॉगिन','Create Admin / User login')}</h1><p>${tr(lang,'खाते या गावापुरतेच मर्यादित असेल. User ला फक्त तक्रारी पाहता येतील; Admin ला संपादन करता येईल.','Each account is limited to its selected village. Users can only review complaints; Admins can edit the website.')}</p></div><a class="button-lite" href="/admin">← Dashboard</a></div>
  <section class="admin-panel form-panel"><form id="createStaffLoginForm" class="stacked-form"><div class="form-grid">${fld('name','Full name / नाव','', 'text',true)}${fld('email','Login email / ईमेल','', 'email',true)}
  <label class="field"><span>Village / ग्रामपंचायत</span><select name="village_id" required>${villages.map(v=>`<option value="${esc(v.id)}">${esc(loc(v,'name',lang)||v.slug)}</option>`).join('')}</select></label>
- <label class="field"><span>Role</span><select name="role"><option value="editor">Admin — edit assigned village</option><option value="reviewer">User — read complaints only</option></select></label>
+ <label class="field"><span>Role</span><select name="role"><option value="editor">Admin — edit assigned village</option><option value="reviewer">Reviewer — read complaints only</option><option value="content_editor">User — officials, news, gallery only</option></select></label>
  ${fld('password','Temporary password (14+ characters)','', 'password',true)}</div>
  <label class="admin-v49-confirm"><input type="checkbox" name="confirmed_recipient" value="true" required/> I have verified the recipient and their email address.</label><div class="admin-blue-note"><strong>Security:</strong> Only the Super Admin can create logins. Do not reuse passwords or save them in spreadsheets. Share the password through a secure channel and ask the person to change it.</div>
  <div class="settings-actions"><button class="btn btn-dark" type="submit">Create login & assign village</button></div></form></section>

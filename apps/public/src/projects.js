@@ -16,7 +16,7 @@ const empty=(v,id,l)=>{
  return `<p class="sv-p-empty">${esc(cfg(v,`projects_empty_${id}`,l,fallback[0],fallback[1]))}</p>`;
 };
 function card(v,x,l){
- const image=imageURL(x.image_url);
+ const image=imageURL(x.image_url);const show=v.site_settings?.empty_media?.projects!==false;
  const d=x.details||{};
  const pair=(key)=>String(d[`${key}_${l}`]||d[`${key}_${l==='mr'?'en':'mr'}`]||'');
  const rows=[
@@ -26,11 +26,12 @@ function card(v,x,l){
    [cfg(v,'projects_location_label',l,'ठिकाण','Location'),pair('location')],
    [cfg(v,'projects_info_label',l,'अधिक माहिती','More Information'),loc(x,'body',l)]
  ].filter(([,val])=>val!==undefined&&val!==null&&String(val).trim());
- return `<article class="sv-p-card">${image?`<div class="sv-p-image"><img src="${esc(image)}" alt="${esc(loc(x,'title',l))}" loading="lazy" decoding="async" width="340" height="240"></div>`:'<div class="sv-p-image"><img src="/assets/placeholders/photo.svg" alt=""></div>'}
+ return `<article class="sv-p-card" data-record-kind="projects" data-record-id="${esc(x.id)}">${image?`<div class="sv-p-image"><img src="${esc(image)}" alt="${esc(loc(x,'title',l))}" loading="lazy" decoding="async" width="340" height="240"></div>`:show?'<div class="sv-p-image"><img src="/assets/placeholders/photo.svg" alt=""></div>':''}
   <div class="sv-p-card-body"><ul>${rows.map(([label,value])=>`<li><span class="sv-p-label">${esc(label)}:</span> ${esc(String(value))}</li>`).join('')}</ul></div></article>`;
 }
 function section(v,items,id,l){
  const filtered=sorted(items).filter(x=>validStatus(x)===id);
+ if(v.site_settings?.empty_media?.projects===false&&!filtered.length)return '';
  return `<section class="sv-p-section sv-p-${id}"><h2>${esc(heading(v,id,l))}</h2>${filtered.length?`<div class="sv-p-grid">${filtered.map(x=>card(v,x,l)).join('')}</div>`:`<div class="sv-p-grid">${Array.from({length:3},()=>`<article class="sv-p-card"><div class="sv-p-image"><img src="/assets/placeholders/photo.svg" alt=""></div>${empty(v,id,l)}</article>`).join('')}</div>`}</section>`;
 }
 export function renderProjectsPage(v,items,l){

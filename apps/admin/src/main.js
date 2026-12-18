@@ -1,6 +1,7 @@
-import {api,accessRole,getSession} from './data.js?v=6.9.3';
-const renderPublic=async(...args)=>(await import('./public.js?v=6.10.5-leadership1')).renderPublic(...args);
-import {renderAdmin,submitAdminForm,adminAction,imageUpload,documentUpload,excelUpload} from './admin.js?v=6.10.5-leadership1';
+import {mountVisual,embeddedEditor} from './visual-editor.js?v=1';
+import {api,accessRole,getSession} from './data.js?v=6.10.8-visual1';
+const renderPublic=async(...args)=>(await import('./public.js?v=6.10.8-visual1')).renderPublic(...args);
+import {renderAdmin,submitAdminForm,adminAction,imageUpload,documentUpload,excelUpload} from './admin.js?v=6.10.8-visual1';
 import {previewCSV} from './admin-experience.js?v=6.9.3';
 import {esc,notif} from './utils.js?v=6.9.3';
 
@@ -113,12 +114,33 @@ async function render(){
    if(run!==pendingRender)return;
    document.documentElement.lang=currentRoute[0]==='admin'?lang:'mr';
    app.innerHTML=html;
+   embeddedEditor();mountVisual(app);
    window.GRAMOS_BOOT_STAGE='Rendering page';
    if(currentRoute[0]==='admin'){
      const content=app.querySelector('.admin-content');const heading=content?.querySelector('.admin-page-top');if(heading&&heading.parentElement===content)content.prepend(heading);
      // Move controls without cloning or disabling them: FormData and the upload handlers
      // still see the original fields, names, values and validation rules.
      const t=(mr,en)=>lang==='mr'?mr:en;
+     // Saved media previews report load errors; a selected local file is not marked as saved.
+     for(const image of app.querySelectorAll('.admin-content [data-record-photo],.admin-content [data-banner-photo],.admin-content [data-gx-person-photo]')){
+       const warning=document.createElement('small');warning.className='gx-check-media-warning';warning.hidden=true;
+       warning.setAttribute('role','status');warning.textContent=t('फोटो उघडत नाही. फोटो पुन्हा अपलोड करा.','Photo could not load. Replace it and save.');
+       image.after(warning);
+       const check=()=>{warning.hidden=!image.getAttribute('src')||(image.complete&&image.naturalWidth>0);};
+       image.addEventListener('error',()=>{warning.hidden=false;});image.addEventListener('load',()=>{warning.hidden=true;});
+       if(image.complete)check();
+     }
+     const focused=app.querySelector('.gx-check-focus');if(focused)requestAnimationFrame(()=>{if(focused.isConnected)focused.scrollIntoView({block:'center',behavior:'instant'});});
+     for(const input of app.querySelectorAll('#leadershipForm input[type="file"]')){
+       const card=input.closest('.gx-leader-card'),image=card?.querySelector('[data-gx-person-photo]');if(!image)continue;
+       const original=image.src;
+       const status=document.createElement('small');status.className='gx62-file-status';status.setAttribute('aria-live','polite');input.closest('label')?.after(status);
+       input.addEventListener('change',()=>{
+         const file=input.files?.[0];if(!file){image.src=original;status.textContent='';return;}
+         const url=URL.createObjectURL(file);image.addEventListener('load',()=>URL.revokeObjectURL(url),{once:true});image.addEventListener('error',()=>URL.revokeObjectURL(url),{once:true});image.src=url;
+         status.textContent=t('नवीन फोटो निवडला — जतन करणे बाकी','Photo selected — save changes to upload');
+       });
+     }
      const disclose=(title,open=false)=>{const d=document.createElement('details');d.className='gx62-disclosure';d.open=open;const summary=document.createElement('summary');summary.textContent=title;d.append(summary);return d;};
      const menu=app.querySelector('.gx62-navigation');if(menu&&window.matchMedia('(max-width: 820px)').matches)menu.open=false;
      // Secondary page settings stay available, but records are the first task.
@@ -199,6 +221,16 @@ async function render(){
            const simpleLabels={title_mr:t('नाव / शीर्षक — मराठी','Name / title — Marathi'),title_en:t('नाव / शीर्षक — इंग्रजी','Name / title — English'),body_mr:t('माहिती — मराठी','Description — Marathi'),body_en:t('माहिती — इंग्रजी','Description — English'),external_url:t('वेबसाइट / PDF लिंक','Website / PDF link')};
            for(const [key,title] of Object.entries(simpleLabels)){const label=record.querySelector(`[name="${key}"]`)?.closest('label.field')?.querySelector(':scope > span');if(label)label.textContent=title;}
          }
+       }
+     }
+     // Keep existing English values in FormData, but do not show duplicate language fields
+     // in the simple village editors (navigation/header editing remains bilingual).
+     for(const form of app.querySelectorAll('.admin-content form')){
+       if(form.id==='navbarBrandingForm'||form.dataset.homePart==='navigation')continue;
+       for(const control of form.querySelectorAll('input[name$="_en"],textarea[name$="_en"]')){
+         const mr=form.elements.namedItem(control.name.replace(/_en$/,'_mr'));
+         if(!mr||control.required)continue;
+         control.closest('label.field')?.classList.add('gx-check-translation-field');
        }
      }
      // Make invalid controls in collapsed sections visible before the browser focuses them.
@@ -361,7 +393,7 @@ app.addEventListener('click',async e=>{
    }
    if(action==='set-nav-language'){const selected=actionButton.dataset.lang;if(!['mr','en'].includes(selected))return;lang=selected;saveLanguage(lang);render();return;}
    if(action==='lang'){lang=lang==='mr'?'en':'mr';saveLanguage(lang);render();return;}
-   try{actionButton.disabled=true;await adminAction(actionButton,currentRoute,role,navigate,render);}
+   try{actionButton.disabled=true;await adminAction(actionButton,currentRoute,role,navigate,render);if(embeddedEditor())window.parent.postMessage('gramos-visual-saved',location.origin);}
    catch(error){notif(error.message||'Action failed',true);}
    finally{if(actionButton.isConnected)actionButton.disabled=false;}
    return;
@@ -384,7 +416,7 @@ app.addEventListener('keydown',e=>{
 // No hidden background saving: make it obvious which changes still need Save.
 app.addEventListener('input',e=>{
  const form=e.target.closest?.('form');
- if(!form||!['homeForm','footerForm','navbarBrandingForm','settingsForm'].includes(form.id))return;
+ if(!form||!['homeForm','footerForm','navbarBrandingForm','settingsForm','leadershipForm','contentForm'].includes(form.dataset.form||form.id))return;
  form.dataset.dirty='true';
  const hint=form.querySelector('.admin-save-hint');if(hint)hint.hidden=false;
  if(form.id==='navbarBrandingForm' && e.target.matches('input[name="nav_logo_url"]')){
@@ -405,7 +437,9 @@ app.addEventListener('change',async e=>{
  if(e.target.matches('input[data-gx-csv-input]')){
    try{await previewCSV(e.target);}catch(error){notif(error.message||'CSV could not be opened',true);}
  }else if(e.target.matches('input[data-image-input]')){
-   try{await imageUpload(e.target);}catch(error){notif(error.message||'Upload failed',true);}
+   const input=e.target,status=input.closest('label')?.nextElementSibling;
+   try{await imageUpload(input);if(input.files?.length&&status?.matches('.gx62-file-status'))status.textContent=lang==='mr'?'फोटो अपलोड झाला — जतन करा':'Photo uploaded — save changes';}
+   catch(error){if(status?.matches('.gx62-file-status'))status.textContent=lang==='mr'?'अपलोड अयशस्वी — पुन्हा प्रयत्न करा':'Upload failed — try again';notif(error.message||'Upload failed',true);}
  }else if(e.target.matches('input[data-excel-input]')){
    try{await excelUpload(e.target);}catch(error){notif(error.message||'Excel upload failed',true);}
  }else if(e.target.matches('input[data-document-input]')){
@@ -415,7 +449,7 @@ app.addEventListener('change',async e=>{
 
 app.addEventListener('submit',async e=>{
  const form=e.target;
- if(!['domainForm','googleVerifyForm','grantSuperAdminForm','navbarBrandingForm','homeForm','footerForm','seoSettingsForm','contactSettingsForm','loginForm','recoverPasswordForm','setPasswordForm','settingsForm','aboutSettingsForm','serviceSettingsForm','projectSettingsForm','schemeSettingsForm','beneficiarySettingsForm','noticeSettingsForm','newsSettingsForm','gallerySettingsForm','createVillageForm','createStaffLoginForm','clientRecordForm','leadershipForm','contentForm','staffAccessForm','visitorForm'].includes(form.id))return;
+ if(!['placeholderSettingsForm','limitedPeopleForm','domainForm','googleVerifyForm','grantSuperAdminForm','navbarBrandingForm','homeForm','footerForm','seoSettingsForm','contactSettingsForm','loginForm','recoverPasswordForm','setPasswordForm','settingsForm','aboutSettingsForm','serviceSettingsForm','projectSettingsForm','schemeSettingsForm','beneficiarySettingsForm','noticeSettingsForm','newsSettingsForm','gallerySettingsForm','createVillageForm','createStaffLoginForm','clientRecordForm','leadershipForm','contentForm','staffAccessForm','visitorForm'].includes(form.dataset.form||form.id))return;
  e.preventDefault();
  if(form.querySelector('[data-uploading="true"]')){notif('Image upload is still in progress. Save after it finishes.',true);return;}
  const button=e.submitter||form.querySelector('[type="submit"]');if(button?.disabled)return;
@@ -423,7 +457,7 @@ app.addEventListener('submit',async e=>{
  const submitButtons=[...form.querySelectorAll('[type="submit"]')];submitButtons.forEach(x=>x.disabled=true);
  try{
    if(form.id==='visitorForm')await sendSubmission(form);
-   else await submitAdminForm(form,currentRoute,role,navigate,render);
+   else {await submitAdminForm(form,currentRoute,role,navigate,render);if(embeddedEditor())window.parent.postMessage('gramos-visual-saved',location.origin);}
  }catch(error){const status=form.querySelector('[data-form-status]');if(status)status.textContent=error?.message||'Submission failed';notif(error?.message||'Something went wrong',true);}
  finally{submitButtons.forEach(x=>{if(x.isConnected)x.disabled=false;});}
 });

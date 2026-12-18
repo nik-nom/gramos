@@ -27,7 +27,7 @@ export async function accessRole(userId) {
     call(api.from('platform_admins').select('user_id').eq('user_id',userId)),
     call(api.from('village_members').select('village_id,role').eq('user_id',userId))
   ]);
-  return {admin:a.length>0,ids:mem.map(x=>x.village_id),editorIds:mem.filter(x=>x.role==='owner'||x.role==='editor').map(x=>x.village_id),reviewerIds:mem.filter(x=>x.role==='reviewer').map(x=>x.village_id)};
+  return {admin:a.length>0,ids:mem.map(x=>x.village_id),editorIds:mem.filter(x=>x.role==='owner'||x.role==='editor').map(x=>x.village_id),contentEditorIds:mem.filter(x=>x.role==='content_editor').map(x=>x.village_id),reviewerIds:mem.filter(x=>x.role==='reviewer').map(x=>x.village_id)};
 }
 export async function adminVillages(role) {
   if (!api) return [];

@@ -12,8 +12,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css?v=6.9.3" />
-  <link rel="modulepreload" href="/src/main.js?v=6.10.0" />
-  <link rel="modulepreload" href="/src/public.js?v=6.10.0" />
+  <link rel="modulepreload" href="/src/main.js?v=6.10.8-visual1" />
+  <link rel="modulepreload" href="/src/public.js?v=6.10.8-visual1" />
   <link rel="modulepreload" href="/src/public-read.js?v=6.10.0" />
 </head>
 <body>
@@ -50,7 +50,7 @@
       import('/src/public-read.js?v=6.10.0').catch(function(){});
 
       var status=document.getElementById('gramos-boot-status');if(status)status.textContent='Loading application modules…';
-      return import('/src/main.js?v=6.10.0').then(function(module){
+      return import('/src/main.js?v=6.10.8-visual1').then(function(module){
         if(!module.initialRender)throw new Error('Old application module served; verify the deployment');
         return module.initialRender;
       });

@@ -1,20 +1,20 @@
 import {applyPublicMetadata} from './seo.js?v=6.9.3';
 import {renderContactPage} from './contact.js?v=6.9.3';
-import {renderNewsPage,renderNewsDetail} from './news.js?v=6.9.3';
-import {renderGalleryPage} from './gallery.js?v=6.9.3';
-import {renderAboutPage} from './about.js?v=6.9.3';
+import {renderNewsPage,renderNewsDetail} from './news.js?v=6.10.8-visual1';
+import {renderGalleryPage} from './gallery.js?v=6.10.8-visual1';
+import {renderAboutPage} from './about.js?v=6.10.8-visual1';
 import {renderServicesPage} from './services.js?v=6.9.3';
-import {renderProjectsPage} from './projects.js?v=6.9.3';
+import {renderProjectsPage} from './projects.js?v=6.10.8-visual1';
 import {renderSchemesPage,renderYojanaBeneficiariesPage} from './schemes.js?v=6.9.3';
 import {renderBeneficiariesPage} from './beneficiaries.js?v=6.9.3';
 import {renderNoticesPage} from './notices.js?v=6.9.3';
-import {renderShamvadiHomepage,homeHeader,homeFooter,homeBottomLogo,peopleCards} from './homepage.js?v=6.10.5-leadership1';
+import {renderShamvadiHomepage,homeHeader,homeFooter,homeBottomLogo,peopleCards} from './homepage.js?v=6.10.8-visual1';
 // GramOS – Shamvadi-inspired blue Gram Panchayat public template.
 // Original code and styling; content and page sequence based on the public reference shamvadi.gpweb.in.
 import {esc,loc,icon,imageURL,safeLink,formatDate} from './utils.js?v=6.9.3';
 import {socialUrl} from './social.js?v=6.9.3';
 import {renderPageElements} from './page-elements.js?v=6.9.3';
-import {villageBySlug,itemsFor,publishedItemsFor,configured,getSiteDraft,withVillageDraft,api,call} from './data.js?v=6.9.3';
+import {villageBySlug,itemsFor,publishedItemsFor,configured,getSiteDraft,withVillageDraft,api,call} from './data.js?v=6.10.8-visual1';
 import {getDemo} from './demo.js?v=6.9.3';
 
 const names={home:['मुखपृष्ठ','Home'],about:['ग्रामपंचायतीबद्दल','About Gram Panchayat'],gallery:['फोटो गॅलरी','Photo Gallery'],services:['लोकसेवा','Citizen Services'],news:['बातम्या','News'],notices:['सूचना फलक','Notice Board'],schemes:['शासकीय योजना','Government Schemes'],beneficiaries:['लाभार्थी यादी','Beneficiary Lists'],projects:['विकासकामे','Development Works'],staff:['पदाधिकारी व कर्मचारी','Office Bearers'],leaders:['माननीय पदाधिकारी','Leadership'],contact:['संपर्क','Contact'],pages:['महत्वाची पाने','Important Pages'],facilities:['ग्राम सुविधा','Village Facilities']};
@@ -72,12 +72,12 @@ export async function renderPublic(route,lang,role){
  if(route[0]==='v'&&route[1]){
    const domainSlug=document.querySelector('meta[name="gramos-domain-village"]')?.getAttribute('content');
    if(domainSlug&&domainSlug!==route[1])return '<main class="gp-error"><h1>404 — Not found</h1></main>';
-   const v=await villageBySlug(route[1]);if(!v)return `<div class="gp-error"><h1>Village not found</h1><a href="/demo">View demo</a></div>`;const allowed=role.admin||role.editorIds?.includes(v.id);const preview=new URLSearchParams(location.search).get('preview')==='1'&&allowed;if(v.status!=='published'&&!preview)return `<div class="gp-error"><h1>Website is not published</h1><a href="/admin">Open admin</a></div>`;// Direct links and internal SPA links both use the verified custom domain.
+   const v=await villageBySlug(route[1]);if(!v)return `<div class="gp-error"><h1>Village not found</h1><a href="/demo">View demo</a></div>`;const allowed=role.admin||role.editorIds?.includes(v.id);const preview=new URLSearchParams(location.search).get('preview')==='1'&&(allowed||role.contentEditorIds?.includes(v.id));if(v.status!=='published'&&!preview)return `<div class="gp-error"><h1>Website is not published</h1><a href="/admin">Open admin</a></div>`;// Direct links and internal SPA links both use the verified custom domain.
    if(!preview&&location.hostname.endsWith('.vercel.app')){
      const mapped=await call(api.from('village_domains').select('hostname').eq('village_id',v.id).eq('status','active').maybeSingle());
      if(mapped?.hostname){location.replace(`https://${mapped.hostname}${location.pathname}${location.search}${location.hash}`);return '<div class="initial-loading">Redirecting to village domain…</div>';}
    }
-   const [items,draft]=await Promise.all([preview?itemsFor(v.id):publishedItemsFor(v.id),preview?getSiteDraft(v.id):null]);const branded=withVillageDraft(v,draft?.changes);return villagePage(branded,items,lang,route.slice(2),preview,navLanguage);}
+   const [items,draft]=await Promise.all([preview?itemsFor(v.id):publishedItemsFor(v.id),preview&&allowed?getSiteDraft(v.id):null]);const branded=withVillageDraft(v,draft?.changes);return villagePage(branded,items,lang,route.slice(2),preview,navLanguage);}
  // There is deliberately NO platform homepage or village directory.
  // A village is public only at its own /v/<slug> route (or a separately verified
  // hostname mapping when that feature is installed).
