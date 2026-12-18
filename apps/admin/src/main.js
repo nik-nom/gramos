@@ -1,7 +1,8 @@
-import {mountVisual,embeddedEditor} from './visual-editor.js?v=2';
-import {api,accessRole,getSession} from './data.js?v=6.10.9-simple2';
-const renderPublic=async(...args)=>(await import('./public.js?v=6.10.9-simple2')).renderPublic(...args);
-import {renderAdmin,submitAdminForm,adminAction,imageUpload,documentUpload,excelUpload} from './admin.js?v=6.10.9-simple2';
+import {attachDraftRecovery,attachVoiceTyping,attachCropControls} from './oneclick.js?v=1';
+import {mountVisual,embeddedEditor} from './visual-editor.js?v=3';
+import {api,accessRole,getSession} from './data.js?v=6.11.0-oneclick';
+const renderPublic=async(...args)=>(await import('./public.js?v=6.11.0-oneclick')).renderPublic(...args);
+import {renderAdmin,submitAdminForm,adminAction,imageUpload,documentUpload,excelUpload} from './admin.js?v=6.11.0-oneclick';
 import {previewCSV} from './admin-experience.js?v=6.9.3';
 import {esc,notif} from './utils.js?v=6.9.3';
 
@@ -256,6 +257,7 @@ async function render(){
        draft.classList.remove('btn','btn-dark');draft.classList.add('button-lite');draft.textContent=lang==='mr'?'मसुदा जतन करा':'Save draft';
        publish.classList.remove('button-lite');publish.classList.add('btn','btn-dark');publish.textContent=lang==='mr'?'जतन करा व प्रकाशित करा':'Save & publish';
      }
+     try{attachDraftRecovery(app,session?.user?.id);attachVoiceTyping(app);attachCropControls(app);}catch(error){console.warn('Optional editing helpers unavailable',error);}
    }
    // Keep private editor previews private while navigating within the same village.
    if(currentRoute[0]==='v'&&new URLSearchParams(location.search).get('preview')==='1'){
@@ -443,6 +445,12 @@ app.addEventListener('click',e=>{
  form.dataset.dirty='true';target.dispatchEvent(new Event('input',{bubbles:true}));
 });
 app.addEventListener('change',async e=>{
+ if(e.target.matches('#batchPhotoForm input[name="photos"]')){
+  const list=e.target.closest('form').querySelector('[data-batch-preview]');list.replaceChildren();const files=Array.from(e.target.files||[]);
+  if(files.length>10){list.textContent='जास्तीत जास्त १० फोटो निवडा.';return;}
+  for(const file of files){const img=document.createElement('img');img.alt=file.name;const url=URL.createObjectURL(file);img.onload=img.onerror=()=>URL.revokeObjectURL(url);img.src=url;list.append(img);}return;
+ }
+
  if(e.target.matches('input[data-gx-csv-input]')){
    try{await previewCSV(e.target);}catch(error){notif(error.message||'CSV could not be opened',true);}
  }else if(e.target.matches('input[data-image-input]')){
@@ -458,7 +466,7 @@ app.addEventListener('change',async e=>{
 
 app.addEventListener('submit',async e=>{
  const form=e.target;
- if(!['simpleValueForm','placeholderSettingsForm','limitedPeopleForm','domainForm','googleVerifyForm','grantSuperAdminForm','navbarBrandingForm','homeForm','footerForm','seoSettingsForm','contactSettingsForm','loginForm','recoverPasswordForm','setPasswordForm','settingsForm','aboutSettingsForm','serviceSettingsForm','projectSettingsForm','schemeSettingsForm','beneficiarySettingsForm','noticeSettingsForm','newsSettingsForm','gallerySettingsForm','createVillageForm','createStaffLoginForm','clientRecordForm','leadershipForm','contentForm','staffAccessForm','visitorForm'].includes(form.dataset.form||form.id))return;
+ if(!['batchPhotoForm','simpleValueForm','placeholderSettingsForm','limitedPeopleForm','domainForm','googleVerifyForm','grantSuperAdminForm','navbarBrandingForm','homeForm','footerForm','seoSettingsForm','contactSettingsForm','loginForm','recoverPasswordForm','setPasswordForm','settingsForm','aboutSettingsForm','serviceSettingsForm','projectSettingsForm','schemeSettingsForm','beneficiarySettingsForm','noticeSettingsForm','newsSettingsForm','gallerySettingsForm','createVillageForm','createStaffLoginForm','clientRecordForm','leadershipForm','contentForm','staffAccessForm','visitorForm'].includes(form.dataset.form||form.id))return;
  e.preventDefault();
  if(form.querySelector('[data-upload-failed="true"]')){notif('फोटो अपलोड अयशस्वी. पुन्हा फोटो निवडा किंवा फोटो काढा.',true);return;}
  if(form.querySelector('[data-uploading="true"]')){notif('Image upload is still in progress. Save after it finishes.',true);return;}
@@ -467,7 +475,7 @@ app.addEventListener('submit',async e=>{
  const submitButtons=[...form.querySelectorAll('[type="submit"]')];submitButtons.forEach(x=>x.disabled=true);
  try{
    if(form.id==='visitorForm')await sendSubmission(form);
-   else {await submitAdminForm(form,currentRoute,role,navigate,render);if(embeddedEditor())window.parent.postMessage('gramos-visual-saved',location.origin);}
+   else {await submitAdminForm(form,currentRoute,role,navigate,render);form.dispatchEvent(new Event('gramos-save-complete'));if(embeddedEditor())window.parent.postMessage('gramos-visual-saved',location.origin);}
  }catch(error){const status=form.querySelector('[data-form-status]');if(status)status.textContent=error?.message||'Submission failed';notif(error?.message||'Something went wrong',true);}
  finally{submitButtons.forEach(x=>{if(x.isConnected)x.disabled=false;});}
 });

@@ -40,12 +40,12 @@ const check=(ok,draftOk)=>ok?'complete':draftOk?'draft':'missing';
 const summaryState=checks=>checks.every(x=>x.state==='optional')?'optional':checks.every(x=>['complete','optional'].includes(x.state))?'complete':checks.some(x=>x.state==='review')?'review':checks.every(x=>['complete','draft'].includes(x.state))?'draft':checks.every(x=>x.state==='missing')?'missing':'partial';
 const entry=(key,mr,en,state,path,detail='')=>({key,mr,en,state,path,detail});
 // Paginate scoped lightweight records; failure yields unknown, never a falsely complete score.
-export async function loadChecklistRows(api,villageId){
+export async function loadChecklistRows(api,villageId,allowedKinds=null){
  const rows=[],size=200;
  for(let offset=0;;offset+=size){
   const {data,error,count}=await api.from('content_items')
    .select('id,kind,slug,title_mr,title_en,image_url,external_url,status,deleted_at,updated_at,details',{count:'exact'})
-   .eq('village_id',villageId).in('kind',['banners','gallery','leaders','officials','notices','news','projects','schemes','services','service_forms','videos'])
+   .eq('village_id',villageId).in('kind',allowedKinds||['banners','gallery','leaders','officials','notices','news','projects','schemes','services','service_forms','videos','about_facts','about_facilities','metrics','facilities'])
    .order('id',{ascending:true}).range(offset,offset+size-1);
   if(error||!Array.isArray(data)||!Number.isSafeInteger(count)||count<0)throw Error(error?.message||'Checklist unavailable');
   rows.push(...data);
@@ -74,7 +74,7 @@ export function buildChecklist(v,working,rows,lang='mr',{fixed=true}={}){
    groups.splice(groups.length-1,0,{key:k,mr:k==='leaders'?'मंत्री व राज्य पदाधिकारी':'ग्रामपंचायत पदाधिकारी',en:k==='leaders'?'Ministers':'Village officials',items:fixedPositions.filter(p=>p.kind===k).map(p=>{
     const c=personCheck(rows,p);
     const detail=c.reason==='duplicate'?T(lang,'एकापेक्षा जास्त नोंदी','Duplicate records'):c.reason==='removed'?T(lang,'काढलेली नोंद — परत आणा','Removed record — restore first'):[!c.name?T(lang,'नाव नाही','Name missing'):'',!c.photo?T(lang,'फोटो नाही','Photo missing'):''].filter(Boolean).join(' · ');
-    const path=c.reason==='removed'?'content/'+k+'?trash=1':c.reason==='duplicate'?'content/'+k+'?advanced=1':'content/leaders?focus='+encodeURIComponent(p.slug);
+    const path=c.reason==='removed'?'content/'+k+'?trash=1':c.reason==='duplicate'?'content/'+k+'?advanced=1':'content/'+k+'?focus='+encodeURIComponent(p.slug);
     return entry(p.slug,p.subtitle_mr,p.subtitle_en,hidden(k)&&!c.reason&&!c.row?'optional':hidden(k)&&c.name&&!c.photo?(c.row.status==='published'?'complete':'draft'):c.state,path,hidden(k)&&!c.photo&&!c.reason?T(lang,'फोटोची जागा लपवली आहे','Empty photo hidden'):detail);
    })});
   }

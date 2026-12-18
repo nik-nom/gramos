@@ -1,12 +1,12 @@
 import {factSlots,facilitySlots,photoRequired,photoTypes,ordered,movePosition,nextLabel} from './simple-sections.js?v=1';
-import {visualWorkspace} from './visual-editor.js?v=2';
+import {visualWorkspace} from './visual-editor.js?v=3';
 import {requestDomain} from './domain-request.mjs?v=6.9.6';
 import {renderDNSRecords,parseDomainInput} from './domain-setup.mjs?v=6.10.4';
 import {parseGoogleVerification} from './google-setup.mjs?v=6.9.5';
-import {renderChecklist,loadChecklistRows,renderPersonStatus,personCheck,savedPhoto,statusBadge} from './admin-checklist.js?v=1';
+import {renderChecklist,loadChecklistRows,renderPersonStatus,personCheck,savedPhoto,statusBadge} from './admin-checklist.js?v=2';
 import {SEO_PAGES,SEO_LABELS,resolveSEO,clearPublicMetadata} from './seo.js?v=6.9.3';
 import {esc,loc,slugify,icon,formatDate,notif,imageURL} from './utils.js?v=6.9.3';
-import {api,configured,call,adminVillages,villageById,uploadPublicImage,getSiteDraft,saveSiteDraft,publishSiteDraft,discardSiteDraft,withVillageDraft} from './data.js?v=6.10.9-simple2';
+import {api,configured,call,adminVillages,villageById,uploadPublicImage,getSiteDraft,saveSiteDraft,publishSiteDraft,discardSiteDraft,withVillageDraft} from './data.js?v=6.11.0-oneclick';
 
 import {buildShamvadiVillage, SHAMVADI_TEMPLATE_LABEL} from './templates.js?v=6.9.3';
 import {FIXED_DUTIES,FIXED_MISSION_MR,FIXED_VALUES_MR} from './about-reference.js?v=6.9.3';
@@ -18,7 +18,7 @@ import {referenceLeaderCards} from './demo.js?v=6.9.3';
 import {SOCIAL_FIELDS,validateSocialSettings} from './social.js?v=6.9.3';
 import {platformLegalNotice} from './branding.js?v=6.9.3';
 import {PAGE_TARGETS,ELEMENT_TYPES} from './page-elements.js?v=6.9.3';
-import {newVillagePage,clientsPage,staffPage,createVillageWithClient,saveClientRecord,createStaffLogin,exportClients} from './client-admin.js?v=6.10.9-simple2';
+import {newVillagePage,clientsPage,staffPage,createVillageWithClient,saveClientRecord,createStaffLogin,exportClients} from './client-admin.js?v=6.11.0-oneclick';
 import {recentAdminActivity,csvImportPage,downloadCSVTemplate,commitCSVImport} from './admin-experience.js?v=6.9.3';
 import {CSV_KINDS} from './admin-csv.mjs?v=6.9.3';
 
@@ -483,6 +483,8 @@ function leadershipEditor(v,rows,lang,kind){
  const base='/admin/villages/'+esc(v.id);
  const t=(mr,en)=>tr(lang,mr,en);
 
+ const chosen=new URLSearchParams(location.search).get('focus');
+ const selectedSlot=leadershipPositions.some(p=>p.kind===kind&&p.slug===chosen)?chosen:'';
  const card=p=>{
   const check=personCheck(rows,p);
   const x=check.row||{};
@@ -509,10 +511,10 @@ function leadershipEditor(v,rows,lang,kind){
  <p>${t('नाव आणि फोटो बदलून जतन करा.','Change the names and photos, then save.')}</p></div>
  <a class="button-lite" href="/v/${esc(v.slug)}?preview=1" target="_blank" rel="noopener">Preview</a></div>
  <form id="leadershipForm" data-id="${esc(v.id)}">
-  ${kind==='leaders'?`<section class="admin-panel"><h2>${t('माननीय मंत्री व पदाधिकारी','State leadership')}</h2><div class="gx-leadership-grid">${leadershipPositions.filter(p=>p.kind==='leaders').map(card).join('')}</div></section>`:''}
-  ${kind==='officials'?`<section class="admin-panel"><h2>${t('ग्रामपंचायत पदाधिकारी आणि कर्मचारी','Village officials')}</h2><div class="gx-leadership-grid">${leadershipPositions.filter(p=>p.kind==='officials').map(card).join('')}</div></section>`:''}
- ${rows.some(r=>r.kind===kind&&!r.deleted_at&&!leadershipPositions.some(p=>p.kind===r.kind&&p.slug===r.slug))?`<section class="admin-panel"><h2>इतर जतन केलेले पदाधिकारी</h2><div class="gx-simple-grid">${rows.filter(r=>r.kind===kind&&!r.deleted_at&&!leadershipPositions.some(p=>p.kind===r.kind&&p.slug===r.slug)).map(r=>`<article class="gx-simple-card"><img src="${esc(imageURL(r.image_url)||'/assets/placeholders/portrait.svg')}" alt=""><h3>${esc(r.title_mr||r.title_en)}</h3><a class="btn btn-dark" href="${base}/content/${esc(r.kind)}?edit=${esc(r.id)}">नाव व फोटो बदला</a></article>`).join('')}</div></section>`:''}
- <div class="gx-leadership-save"><button type="submit" class="btn btn-dark">${t('सर्व बदल जतन करा','Save all changes')}</button><span class="admin-save-hint" hidden>${t('जतन न केलेले बदल','Unsaved changes')}</span>
+  ${kind==='leaders'?`<section class="admin-panel"><h2>${t('माननीय मंत्री व पदाधिकारी','State leadership')}</h2><div class="gx-leadership-grid">${leadershipPositions.filter(p=>p.kind==='leaders'&&(!selectedSlot||p.slug===selectedSlot)).map(card).join('')}</div></section>`:''}
+  ${kind==='officials'?`<section class="admin-panel"><h2>${t('ग्रामपंचायत पदाधिकारी आणि कर्मचारी','Village officials')}</h2><div class="gx-leadership-grid">${leadershipPositions.filter(p=>p.kind==='officials'&&(!selectedSlot||p.slug===selectedSlot)).map(card).join('')}</div></section>`:''}
+ ${!selectedSlot&&rows.some(r=>r.kind===kind&&!r.deleted_at&&!leadershipPositions.some(p=>p.kind===r.kind&&p.slug===r.slug))?`<section class="admin-panel"><h2>इतर जतन केलेले पदाधिकारी</h2><div class="gx-simple-grid">${rows.filter(r=>r.kind===kind&&!r.deleted_at&&!leadershipPositions.some(p=>p.kind===r.kind&&p.slug===r.slug)).map(r=>`<article class="gx-simple-card"><img src="${esc(imageURL(r.image_url)||'/assets/placeholders/portrait.svg')}" alt=""><h3>${esc(r.title_mr||r.title_en)}</h3><a class="btn btn-dark" href="${base}/content/${esc(r.kind)}?edit=${esc(r.id)}">नाव व फोटो बदला</a></article>`).join('')}</div></section>`:''}
+ <div class="gx-leadership-save"><button type="submit" class="btn btn-dark">${t('जतन करा','Save changes')}</button><a class="button-lite" href="${base}/content/${kind}">सर्व पदाधिकारी</a><span class="admin-save-hint" hidden>${t('जतन न केलेले बदल','Unsaved changes')}</span>
  <a class="button-lite" href="${base}/content/${kind}?advanced=1">अधिक पर्याय</a></div></form>`;
 }
 function simpleSection(v,kind,entries,defaults,heading,params,lang){
@@ -525,18 +527,20 @@ function simpleSection(v,kind,entries,defaults,heading,params,lang){
  const text=loc(row,'title','mr')||'फोटो '+(i+1);
  const galleryCategory=kind==='gallery'?recordCategories.gallery[2].find(([key])=>key===(row.details?.gallery_type||'meetings'))?.[1]:'';
  const value=row.details?.value_mr??row.details?.value??row.body_mr??'';
- if(values)return `<article class="gx-simple-card gx-simple-value"><form data-form="simpleValueForm" data-id="${esc(v.id)}" data-kind="${esc(kind)}" data-edit="${esc(row.id||'')}"><h3>${esc(text)}</h3><span class="gx-simple-state">${existing&&row.status==='published'?'✓ वेबसाइटवर दिसत आहे':'○ माहिती भरणे बाकी'}</span><input type="hidden" name="slot" value="${esc(row.slug)}"><input type="hidden" name="version" value="${esc(row.updated_at||'')}"><label>माहिती / संख्या<input name="value" value="${esc(value)}" required></label><button type="submit" class="btn btn-dark">जतन करा व दाखवा</button></form>${existing?`<a class="button-lite" href="${esc(query({edit:row.id}))}">इतर माहिती बदला</a><div class="gx-simple-order"><label>क्रम <select aria-label="प्रदर्शन क्रम">${active.map((_,n)=>`<option value="${n+1}" ${n===i?'selected':''}>${n+1}</option>`).join('')}</select></label><button type="button" class="button-lite" data-action="simple-order" data-id="${esc(row.id)}">क्रम जतन करा</button></div>`:''}</article>`;
+ if(values)return `<article class="gx-simple-card gx-simple-value${params.get('focus')===row.slug?' gx-check-focus':''}"><form data-form="simpleValueForm" data-id="${esc(v.id)}" data-kind="${esc(kind)}" data-edit="${esc(row.id||'')}"><h3>${esc(text)}</h3><span class="gx-simple-state">${existing&&row.status==='published'?'✓ वेबसाइटवर दिसत आहे':'○ माहिती भरणे बाकी'}</span><input type="hidden" name="slot" value="${esc(row.slug)}"><input type="hidden" name="version" value="${esc(row.updated_at||'')}"><label>माहिती / संख्या<input name="value" value="${esc(value)}" required></label><button type="submit" class="btn btn-dark">जतन करा व दाखवा</button></form>${existing?`<a class="button-lite" href="${esc(query({edit:row.id}))}">इतर माहिती बदला</a><div class="gx-simple-order"><label>क्रम <select aria-label="प्रदर्शन क्रम">${active.map((_,n)=>`<option value="${n+1}" ${n===i?'selected':''}>${n+1}</option>`).join('')}</select></label><button type="button" class="button-lite" data-action="simple-order" data-id="${esc(row.id)}">क्रम जतन करा</button></div>`:''}</article>`;
  return `<article class="gx-simple-card">${photo?`<img src="${esc(src||'/assets/placeholders/photo.svg')}" alt="" loading="lazy">`:''}<div><h3>${esc(text)}</h3>${galleryCategory?`<small>${esc(galleryCategory)}</small>`:''}${value?`<p>${esc(value)}</p>`:''}<span class="gx-simple-state">${!existing?'○ माहिती भरणे बाकी':photoRequired(kind)&&!src?'⚠ फोटो नाही':row.status==='published'?'✓ वेबसाइटवर दिसत आहे':'○ मसुदा'}</span></div><a class="btn btn-dark" href="${esc(query(existing?{edit:row.id}:{template:row.slug}))}">${existing?'बदला':photoRequired(kind)?'फोटो निवडा':'माहिती भरा'}</a>${existing?`<div class="gx-simple-order"><label>क्रम <select aria-label="प्रदर्शन क्रम">${active.map((_,n)=>`<option value="${n+1}" ${n===i?'selected':''}>${n+1}</option>`).join('')}</select></label><button type="button" class="button-lite" data-action="simple-order" data-id="${esc(row.id)}">क्रम जतन करा</button>${(photoRequired(kind)||kind==='news')?`<button type="button" class="button-lite danger-text" data-action="delete-item" data-id="${esc(row.id)}">काढा</button>`:''}</div>`:''}</article>`;};
  const unique=defaults.filter(t=>!active.some(r=>r.slug===t.slug||(!photoRequired(kind)&&((t.title_mr&&String(r.title_mr||'').trim()===String(t.title_mr).trim())||(t.title_en&&String(r.title_en||'').trim().toLowerCase()===String(t.title_en).trim().toLowerCase())))));
  const allowNext=(!fixed&&!values)||kind==='banners';
- return `<div class="gx-simple-section"><h1>${esc(label('mr',kind)===label(lang,kind)?heading: (params.has('category')?heading:label('mr',kind)))}</h1><p>खालील माहिती किंवा फोटो निवडा, बदला आणि जतन करा.</p>${kind==='about_facts'?'<a class="button-lite" href="/admin/villages/'+esc(v.id)+'/settings">गावाचे नाव, तालुका व जिल्हा बदला</a>':''}${kind==='banners'?'<a class="button-lite" href="/admin/villages/'+esc(v.id)+'/home?view=settings&part=banner">पहिला / मुख्य बॅनर फोटो बदला</a>':''}<div class="gx-simple-grid">${active.map(card).join('')}${unique.map((r,i)=>card(r,i+active.length)).join('')}${allowNext?`<a class="gx-simple-next" href="${esc(query({new:'1'}))}"><strong>＋ ${esc(nextLabel(kind))}</strong><span>येथे क्लिक करा</span></a>`:''}</div><details class="gx-simple-advanced"><summary>अधिक पर्याय</summary><a class="button-lite" href="${esc(query({advanced:'1'}))}">संपूर्ण नोंदी व इतर पर्याय</a></details></div>`;
+ return `<div class="gx-simple-section"><h1>${esc(label('mr',kind)===label(lang,kind)?heading: (params.has('category')?heading:label('mr',kind)))}</h1><p>खालील माहिती किंवा फोटो निवडा, बदला आणि जतन करा.</p>${kind==='about_facts'?'<a class="button-lite" href="/admin/villages/'+esc(v.id)+'/settings">गावाचे नाव, तालुका व जिल्हा बदला</a>':''}${kind==='banners'?'<a class="button-lite" href="/admin/villages/'+esc(v.id)+'/home?view=settings&part=banner">पहिला / मुख्य बॅनर फोटो बदला</a>':''}${photoRequired(kind)?`<a class="button-lite gx-one-batch-link" href="${esc(query({batch:'1'}))}">एकाच वेळी अनेक फोटो निवडा</a>`:''}<div class="gx-simple-grid">${active.map(card).join('')}${unique.map((r,i)=>card(r,i+active.length)).join('')}${allowNext?`<a class="gx-simple-next" href="${esc(query({new:'1'}))}"><strong>＋ ${esc(nextLabel(kind))}</strong><span>येथे क्लिक करा</span></a>`:''}</div><details class="gx-simple-advanced"><summary>अधिक पर्याय</summary><a class="button-lite" href="${esc(query({advanced:'1'}))}">संपूर्ण नोंदी व इतर पर्याय</a></details></div>`;
 }
 async function contentEditor(v,items,kind,lang){
  const lp=new URLSearchParams(location.search);
  if(['leaders','officials'].includes(kind)&&
  !['advanced','edit','new','template','trash','category','page'].some(k=>lp.has(k))){
  const rows=await call(api.from('content_items').select('*').eq('village_id',v.id).in('kind',['leaders','officials']));
- return leadershipEditor(v,rows,lang,kind);
+ const focus=lp.get('focus');const extra=focus&&rows.find(r=>r.kind===kind&&r.slug===focus&&!r.deleted_at&&!leadershipPositions.some(p=>p.kind===kind&&p.slug===focus));
+  if(extra)return `<div class="gx-simple-section"><h1>${esc(extra.title_mr||extra.title_en)}</h1><a class="btn btn-dark" href="/admin/villages/${esc(v.id)}/content/${kind}?edit=${esc(extra.id)}">नाव व फोटो बदला</a></div>`;
+  return leadershipEditor(v,rows,lang,kind);
  }
 
  const params=new URLSearchParams(location.search),trash=params.get('trash')==='1';
@@ -558,6 +562,9 @@ async function contentEditor(v,items,kind,lang){
  const mediaKind=['leaders','officials','banners','gallery'].includes(kind);const photoKind=photoTypes(kind);const matching=templates.filter(inCategory);const defaults=trash?[]:mediaKind?(kind==='officials'&&!category?['representatives','staff'].flatMap(group=>missingMediaSlots(matching.filter(x=>x.details?.about_group===group),entries.filter(x=>(x.details?.about_group||'representatives')===group))):(kind==='gallery'&&!category?['meetings','campaigns','development','cultural','press'].flatMap(type=>missingMediaSlots(matching.filter(x=>x.details?.gallery_type===type),entries.filter(x=>(x.details?.gallery_type||'meetings')===type))):missingMediaSlots(matching,entries))):matching.filter(t=>!allEntries.some(e=>e.slug===t.slug));
  const categoryTitle=category?categoryConfig[2].find(([key])=>key===category):null;
  const heading=categoryTitle?tr(lang,categoryTitle[1],categoryTitle[2]):label(lang,kind);
+ if(!trash&&params.get('batch')==='1'&&photoRequired(kind)){
+  return `<section class="gx-simple-section"><h1>एकाच वेळी फोटो निवडा</h1><a class="button-lite" href="${base}${category?'?category='+encodeURIComponent(category):''}">← सर्व फोटो</a><form id="batchPhotoForm" data-id="${esc(v.id)}" data-kind="${esc(kind)}" class="gx-simple-card"><p>१० फोटोपर्यंत निवडा. प्रत्येक फोटो स्वतंत्रपणे जतन होईल.</p>${kind==='gallery'?`<label class="field">विभाग<select name="gallery_type">${recordCategories.gallery[2].map(([key,mr])=>`<option value="${key}" ${(category||'meetings')===key?'selected':''}>${mr}</option>`).join('')}</select></label>`:''}<label class="upload-box">फोटो निवडा<input name="photos" type="file" multiple required accept="image/jpeg,image/png,image/webp"></label><div data-batch-preview class="gx-one-photo-grid"></div><p data-form-status role="status"></p><button type="submit" class="btn btn-dark" data-save-mode="publish">सर्व फोटो वेबसाइटवर दाखवा</button><button type="submit" class="button-lite" data-save-mode="draft">सर्व फोटो मसुद्यात जतन करा</button></form></section>`;
+ }
  if(!trash&&!editing&&!params.has('advanced'))return simpleSection(v,kind,entries,defaults,heading,params,lang);
  if(editing&&photoRequired(kind)&&!params.has('advanced')){
    const hidden=['slug','title_en','subtitle_mr','subtitle_en','body_mr','body_en','external_url','image_url','sort_order'].map(key=>`<input type="hidden" name="${key}" value="${esc(input(key)??'')}">`).join('');
@@ -737,10 +744,21 @@ async function saveLeadership(form,route,rerender){
 }
 export async function submitAdminForm(form,route,role,navigate,rerender){
  if(!api) throw new Error('Supabase is not configured');
- const limitedAllowed=role.contentEditorIds?.includes(route[2])&&form.dataset.id===route[2]&&route[3]==='content'&&((form.dataset.form==='limitedPeopleForm'&&['leaders','officials'].includes(route[4]))||(form.id==='contentForm'&&form.dataset.kind===route[4]&&['news','gallery'].includes(route[4])));
+ const limitedAllowed=role.contentEditorIds?.includes(route[2])&&form.dataset.id===route[2]&&route[3]==='content'&&((form.dataset.form==='limitedPeopleForm'&&['leaders','officials'].includes(route[4]))||(form.id==='contentForm'&&form.dataset.kind===route[4]&&['news','gallery'].includes(route[4]))||(form.id==='batchPhotoForm'&&form.dataset.kind==='gallery'&&route[4]==='gallery'));
  if(!limitedAllowed && form.id!=='loginForm' && form.id!=='recoverPasswordForm' && form.id!=='setPasswordForm' && form.id!=='createVillageForm' && form.id!=='createStaffLoginForm' && form.id!=='grantSuperAdminForm' && !role.admin && !role.editorIds?.includes(form.dataset.id))throw new Error('Your account cannot edit this village.');
  const fd=new FormData(form); const get=k=>String(fd.get(k)||'').trim();
  const asDraft=form.dataset?.saveMode==='draft';
+ if(form.id==='batchPhotoForm'){
+  const kind=route[4],id=route[2];
+  if(route[3]!=='content'||!photoRequired(kind)||form.dataset.kind!==kind||form.dataset.id!==id||(!role.admin&&!role.editorIds?.includes(id)&&!(role.contentEditorIds?.includes(id)&&kind==='gallery')))throw Error('Access denied');
+  const files=fd.getAll('photos').filter(f=>f?.size);if(!files.length||files.length>10)throw Error('१ ते १० फोटो निवडा.');
+  const type=get('gallery_type')||'meetings';if(kind==='gallery'&&!recordCategories.gallery[2].some(([k])=>k===type))throw Error('Invalid gallery category');
+  const rows=await call(api.from('content_items').select('sort_order').eq('village_id',id).eq('kind',kind).is('deleted_at',null));let order=Math.max(-1,...rows.map(r=>Number(r.sort_order)||0))+1,count=0;
+  const status=form.querySelector('[data-form-status]');
+  try{for(const file of files){if(status)status.textContent=(count+1)+' / '+files.length+' फोटो अपलोड होत आहे…';const image_url=await uploadPublicImage(file,id);const title=(kind==='banners'?'बॅनर फोटो ':'फोटो ')+(order+1);const saved=await call(api.from('content_items').insert({village_id:id,kind,slug:'photo-'+crypto.randomUUID(),title_mr:title,title_en:title,image_url,sort_order:order,status:asDraft?'draft':'published',details:kind==='gallery'?{gallery_type:type}:{}}).select('id'));if(saved?.length!==1)throw Error('Could not save photo');order++;count++;}}
+  catch(e){if(count){form.querySelector('[name="photos"]').value='';throw Error(count+' फोटो जतन झाले. उरलेले फोटो पुन्हा निवडण्यापूर्वी सर्व फोटो पहा. '+e.message);}throw e;}
+  notif(count+' फोटो जतन झाले');navigate('/admin/villages/'+id+'/content/'+kind+(kind==='gallery'?'?category='+encodeURIComponent(type):''));return;
+ }
  if(form.dataset.form==='simpleValueForm'){
    const kind=route[4],id=route[2];
    if(form.dataset.id!==id||form.dataset.kind!==kind||route[3]!=='content'||!['about_facts','about_facilities','metrics','facilities'].includes(kind)||(!role.admin&&!role.editorIds?.includes(id)))throw Error('Access denied');
@@ -763,14 +781,14 @@ export async function submitAdminForm(form,route,role,navigate,rerender){
    if(!limitedAllowed)throw Error('Access denied');
    const kind=route[4],slot=leadershipPositions.find(p=>p.kind===kind&&p.slug===get('slot'));
    const rows=await call(api.from('content_items').select('*').eq('village_id',route[2]).eq('kind',kind).eq('slug',get('slot')));
-   const x=rows[0];if(x?.deleted_at)throw Error('Ask administrator to restore this record.');
+   if(rows.length>1)throw Error('Duplicate position records. Ask the administrator to review.');const x=rows[0];if(x?.deleted_at)throw Error('Ask administrator to restore this record.');
    if(!x&&!slot)throw Error('Unknown position');
    if((x?.updated_at||'')!==get('version'))throw Error('Record changed. Refresh first.');
    const name=get('name');if(!name)throw Error('Enter the name.');
    const file=fd.get('photo');if(file?.size&&fd.has('remove'))throw Error('Choose upload or removal, not both.');
    const payload={title_mr:name,title_en:x&&x.title_mr===name?(x.title_en||name):name,image_url:fd.has('remove')?'':x?.image_url||''};
    if(file?.size)payload.image_url=await uploadPublicImage(file,route[2]);
-   const q=x?api.from('content_items').update(payload).eq('id',x.id).eq('village_id',route[2]).eq('updated_at',x.updated_at):api.from('content_items').insert({...payload,village_id:route[2],kind,slug:slot.slug,subtitle_mr:slot.subtitle_mr,subtitle_en:slot.subtitle_en,sort_order:slot.sort_order,status:'published',details:kind==='officials'?{about_group:slot.slug==='official-3'?'staff':'representatives'}:{}});
+   const q=x?api.from('content_items').update(payload).eq('id',x.id).eq('village_id',route[2])[x.updated_at==null?'is':'eq']('updated_at',x.updated_at??null):api.from('content_items').insert({...payload,village_id:route[2],kind,slug:slot.slug,subtitle_mr:slot.subtitle_mr,subtitle_en:slot.subtitle_en,sort_order:slot.sort_order,status:'published',details:kind==='officials'?{about_group:slot.slug==='official-3'?'staff':'representatives'}:{}});
    if((await call(q.select('id')))?.length!==1)throw Error('Could not save position.');
    notif('Saved');rerender();return;
  }
@@ -1097,7 +1115,7 @@ export async function adminAction(button,route,role,navigate,rerender){
    await exportClients(role,action.endsWith('xlsx')?'xlsx':'csv');
    notif('Current customer register downloaded. Passwords are never included.');return true;
  }
- if(action==='logout'){await api.auth.signOut();notif('Signed out');navigate('/admin/login');return true;}
+ if(action==='logout'){await api.auth.signOut();try{for(let i=sessionStorage.length-1;i>=0;i--){const key=sessionStorage.key(i);if(key?.startsWith('gramos-oneclick:'))sessionStorage.removeItem(key);}}catch{}notif('Signed out');navigate('/admin/login');return true;}
  if(action==='nav-logo-reset'){
    if(!role.admin&&!role.editorIds?.includes(route[2]))throw new Error('Only a village editor can change the logo.');
    const form=document.getElementById('navbarBrandingForm');if(!form)return true;
@@ -1240,7 +1258,7 @@ export async function adminAction(button,route,role,navigate,rerender){
 export async function documentUpload(input){
  const file=input.files?.[0];if(!file)return;
  input.disabled=true;
- try{const {uploadPublicDocument}=await import('./data.js?v=6.10.9-simple2');const url=await uploadPublicDocument(file,input.dataset.village);const target=input.closest('form')?.querySelector(`[name="${input.dataset.target}"]`);if(!target)throw new Error('PDF uploaded but download field was not found; copy the returned link before leaving.');target.value=url;notif('PDF uploaded. Save and publish the form item to show the download on the website.');}
+ try{const {uploadPublicDocument}=await import('./data.js?v=6.11.0-oneclick');const url=await uploadPublicDocument(file,input.dataset.village);const target=input.closest('form')?.querySelector(`[name="${input.dataset.target}"]`);if(!target)throw new Error('PDF uploaded but download field was not found; copy the returned link before leaving.');target.value=url;notif('PDF uploaded. Save and publish the form item to show the download on the website.');}
  finally{input.disabled=false;}
 }
 export async function imageUpload(input){
@@ -1256,7 +1274,7 @@ export async function excelUpload(input){
  const file=input.files?.[0];if(!file)return;
  input.disabled=true;
  try{
-  const {uploadBeneficiaryWorkbook}=await import('./data.js?v=6.10.9-simple2');
+  const {uploadBeneficiaryWorkbook}=await import('./data.js?v=6.11.0-oneclick');
   const path=await uploadBeneficiaryWorkbook(file,input.dataset.village);
   const target=input.closest('form')?.querySelector('[name="file_path"]');
   if(!target)throw new Error('Workbook uploaded but its record field was not found.');
@@ -1276,11 +1294,12 @@ function placeholderSettings(v,lang){
 }
 function limitedPeople(v,rows,kind,lang){
  const specs=leadershipPositions.filter(p=>p.kind===kind);
- const cards=[...specs,...rows.filter(x=>!specs.some(p=>p.slug===x.slug)&&!x.deleted_at)];
+ const all=[...specs,...rows.filter(x=>!specs.some(p=>p.slug===x.slug)&&!x.deleted_at)];const focus=new URLSearchParams(location.search).get('focus');const cards=all.some(p=>p.slug===focus)?all.filter(p=>p.slug===focus):all;
  return `<h1>${kind==='leaders'?'मंत्री':'पदाधिकारी'}</h1><div class="gx-leadership-grid">${cards.map(p=>{
-  const x=rows.find(r=>r.slug===p.slug);
+  const matches=rows.filter(r=>r.slug===p.slug);const x=matches[0];
+  if(matches.length>1)return `<article class="gx-leader-card"><h3>${esc(p.subtitle_mr||p.title_mr||p.slug)}</h3><p>एकापेक्षा जास्त नोंदी आहेत. प्रशासकाशी संपर्क साधा.</p></article>`;
   if(x?.deleted_at)return `<article class="gx-leader-card"><h3>${esc(p.subtitle_mr)}</h3><p>ही नोंद प्रशासकाने पुनर्संचयित करावी.</p></article>`;
-  return `<form class="gx-leader-card" id="limitedPeopleForm-${esc(p.slug)}" data-form="limitedPeopleForm" data-id="${esc(v.id)}"><h3>${esc(p.subtitle_mr||p.title_mr||p.slug)}</h3><img data-gx-person-photo src="${esc(imageURL(x?.image_url)||'/assets/placeholders/portrait.svg')}" width="120" height="140" alt=""><p>${savedPhoto(x?.image_url)?'फोटो जतन आहे':'फोटो अद्याप नाही'}</p><input type="hidden" name="slot" value="${esc(p.slug)}"><input type="hidden" name="version" value="${esc(x?.updated_at||'')}">${field('name','पूर्ण नाव',x?.title_mr||'',{required:true})}<label class="field">फोटो बदला<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>${x?.image_url?'<label><input type="checkbox" name="remove"> फोटो काढा</label>':''}<button type="submit" class="btn btn-dark">जतन करा</button></form>`;
+  return `<form class="gx-leader-card${p.slug===focus?' gx-check-focus':''}" id="limitedPeopleForm-${esc(p.slug)}" data-form="limitedPeopleForm" data-id="${esc(v.id)}"><h3>${esc(p.subtitle_mr||p.title_mr||p.slug)}</h3><img data-gx-person-photo src="${esc(imageURL(x?.image_url)||'/assets/placeholders/portrait.svg')}" width="120" height="140" alt=""><p>${savedPhoto(x?.image_url)?'फोटो जतन आहे':'फोटो अद्याप नाही'}</p><input type="hidden" name="slot" value="${esc(p.slug)}"><input type="hidden" name="version" value="${esc(x?.updated_at||'')}">${field('name','पूर्ण नाव',x?.title_mr||'',{required:true})}<label class="field">फोटो बदला<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>${x?.image_url?'<label><input type="checkbox" name="remove"> फोटो काढा</label>':''}<button type="submit" class="btn btn-dark">जतन करा</button></form>`;
  }).join('')}</div>`;
 }
 

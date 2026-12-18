@@ -66,10 +66,10 @@ function people(v,items,l,group){
  const show=v.site_settings?.empty_media?.officials!==false;
  if(!show&&!filtered.length)return '';
  const slots=missingMediaSlots(officialSlots.filter(x=>x.details.about_group===(group==='staff'?'staff':'representatives')),filtered);
- const placeholder=(i=0)=>{const slot=slots[i];const sample=Boolean(slot?.sample_image);return `<article class="sv-a-person sv-a-person-placeholder"><img class="sv-a-avatar-placeholder" src="${portraitPlaceholder(slot,sample)}" alt="" loading="lazy"><h3>${text(sample?tr(l,'नमुना फोटो — प्रत्यक्ष पदाधिकारी नाही','Sample photo — not actual officeholder'):tr(l,'नाव अद्याप उपलब्ध नाही','Name not available'))}</h3><span class="sv-a-role">${text(loc(slot,'subtitle',l)||tr(l,'पद उपलब्ध नाही','Designation not available'))}</span></article>`;};
+ const placeholder=(i=0)=>{const slot=slots[i];const sample=Boolean(slot?.sample_image);return `<article class="sv-a-person sv-a-person-placeholder" data-person-kind="officials" data-person-slug="${esc(slot?.slug||'')}"><img class="sv-a-avatar-placeholder" src="${portraitPlaceholder(slot,sample)}" alt="" loading="lazy"><h3>${text(sample?tr(l,'नमुना फोटो — प्रत्यक्ष पदाधिकारी नाही','Sample photo — not actual officeholder'):tr(l,'नाव अद्याप उपलब्ध नाही','Name not available'))}</h3><span class="sv-a-role">${text(loc(slot,'subtitle',l)||tr(l,'पद उपलब्ध नाही','Designation not available'))}</span></article>`;};
  return filtered.length?`<div class="sv-a-people-grid">${filtered.map(x=>{
    const role=loc(x,'subtitle',l),ward=meta(x,'ward',l),phone=x.details?.phone||'', date=x.details?.elected_date||'';
-   return `<article class="sv-a-person">${show||imageURL(x.image_url)?photo(x.image_url,loc(x,'title',l)):''}<h3>${text(loc(x,'title',l))}</h3>${role?`<span class="sv-a-role">${text(role)}</span>`:''}
+   return `<article class="sv-a-person" data-person-kind="officials" data-person-slug="${esc(x.slug||'')}">${show||imageURL(x.image_url)?photo(x.image_url,loc(x,'title',l)):''}<h3>${text(loc(x,'title',l))}</h3>${role?`<span class="sv-a-role">${text(role)}</span>`:''}
     ${ward?`<p>${text(title(v,'about_label_ward',l,'वॉर्ड क्र.','Ward'))}: ${text(ward)}</p>`:''}
     ${phone?`<p>☎ <a href="tel:${esc(String(phone).replace(/[^+0-9]/g,''))}">${text(phone)}</a></p>`:''}
     ${date?`<p>${text(title(v,'about_label_elected',l,'निवड','Appointed'))}: ${text(date)}</p>`:''}</article>`;
