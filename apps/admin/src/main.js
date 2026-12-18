@@ -1,8 +1,9 @@
+import {applySectionTabs} from './section-visibility.js?v=1';
 import {attachDraftRecovery,attachVoiceTyping,attachCropControls} from './oneclick.js?v=1';
-import {mountVisual,embeddedEditor} from './visual-editor.js?v=3';
+import {mountVisual,embeddedEditor} from './visual-editor.js?v=6.11.1-full';
 import {api,accessRole,getSession} from './data.js?v=6.11.0-oneclick';
-const renderPublic=async(...args)=>(await import('./public.js?v=6.11.0-oneclick')).renderPublic(...args);
-import {renderAdmin,submitAdminForm,adminAction,imageUpload,documentUpload,excelUpload} from './admin.js?v=6.11.0-oneclick';
+const renderPublic=async(...args)=>(await import('./public.js?v=6.11.1-full')).renderPublic(...args);
+import {renderAdmin,submitAdminForm,adminAction,imageUpload,documentUpload,excelUpload} from './admin.js?v=6.11.1-full';
 import {previewCSV} from './admin-experience.js?v=6.9.3';
 import {esc,notif} from './utils.js?v=6.9.3';
 
@@ -115,6 +116,7 @@ async function render(){
    if(run!==pendingRender)return;
    document.documentElement.lang=currentRoute[0]==='admin'?lang:'mr';
    app.innerHTML=html;
+   applySectionTabs(app);
    embeddedEditor();mountVisual(app);
    window.GRAMOS_BOOT_STAGE='Rendering page';
    if(currentRoute[0]==='admin'){
@@ -261,7 +263,7 @@ async function render(){
    }
    // Keep private editor previews private while navigating within the same village.
    if(currentRoute[0]==='v'&&new URLSearchParams(location.search).get('preview')==='1'){
-     for(const a of app.querySelectorAll('a[href]')){const u=new URL(a.href,location.origin);const parts=u.pathname.split('/').filter(Boolean);if(u.origin===location.origin&&parts[0]==='v'&&parts[1]===currentRoute[1]){u.searchParams.set('preview','1');a.href=u.pathname+u.search+u.hash;}}
+     for(const a of app.querySelectorAll('a[href]')){const u=new URL(a.href,location.origin);const parts=u.pathname.split('/').filter(Boolean);if(u.origin===location.origin&&parts[0]==='v'&&parts[1]===currentRoute[1]){u.searchParams.set('preview','1');if(new URLSearchParams(location.search).get('visual')==='1')u.searchParams.set('visual','1');a.href=u.pathname+u.search+u.hash;}}
    }
    enablePublicReadMore();
    startCarousels();
@@ -466,7 +468,7 @@ app.addEventListener('change',async e=>{
 
 app.addEventListener('submit',async e=>{
  const form=e.target;
- if(!['batchPhotoForm','simpleValueForm','placeholderSettingsForm','limitedPeopleForm','domainForm','googleVerifyForm','grantSuperAdminForm','navbarBrandingForm','homeForm','footerForm','seoSettingsForm','contactSettingsForm','loginForm','recoverPasswordForm','setPasswordForm','settingsForm','aboutSettingsForm','serviceSettingsForm','projectSettingsForm','schemeSettingsForm','beneficiarySettingsForm','noticeSettingsForm','newsSettingsForm','gallerySettingsForm','createVillageForm','createStaffLoginForm','clientRecordForm','leadershipForm','contentForm','staffAccessForm','visitorForm'].includes(form.dataset.form||form.id))return;
+ if(!['batchPhotoForm','simpleValueForm','placeholderSettingsForm','sectionVisibilityForm','sectionTextForm','limitedPeopleForm','domainForm','googleVerifyForm','grantSuperAdminForm','navbarBrandingForm','homeForm','footerForm','seoSettingsForm','contactSettingsForm','loginForm','recoverPasswordForm','setPasswordForm','settingsForm','aboutSettingsForm','serviceSettingsForm','projectSettingsForm','schemeSettingsForm','beneficiarySettingsForm','noticeSettingsForm','newsSettingsForm','gallerySettingsForm','createVillageForm','createStaffLoginForm','clientRecordForm','leadershipForm','contentForm','staffAccessForm','visitorForm'].includes(form.dataset.form||form.id))return;
  e.preventDefault();
  if(form.querySelector('[data-upload-failed="true"]')){notif('फोटो अपलोड अयशस्वी. पुन्हा फोटो निवडा किंवा फोटो काढा.',true);return;}
  if(form.querySelector('[data-uploading="true"]')){notif('Image upload is still in progress. Save after it finishes.',true);return;}

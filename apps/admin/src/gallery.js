@@ -17,7 +17,7 @@ const section=(v,items,l,type)=>{
  if(!show&&isVideo)records=records.filter(x=>safeLink(x.external_url));
  if(!show&&!records.length)return '';
  const samples=show&&type==='meetings'?missingMediaSlots(gallerySlots,records):[];
- const sampleTiles=samples.map(s=>`<figure class="sv-gallery-tile"><img src="${esc(s.sample_image)}" alt="" loading="lazy"><figcaption>${tr(l,'नमुना फोटो — गावाचा अधिकृत फोटो नाही','Sample photo — not an official village photo')}</figcaption></figure>`).join('');
+ const sampleTiles=samples.map(s=>`<figure class="sv-gallery-tile" data-visual-photo-kind="gallery" data-visual-photo-slot="${esc(s.slug)}"><img src="${esc(s.sample_image)}" alt="" loading="lazy"><figcaption>${tr(l,'नमुना फोटो — गावाचा अधिकृत फोटो नाही','Sample photo — not an official village photo')}</figcaption></figure>`).join('');
  return `<section class="sv-gallery-group" data-gallery-type="${esc(type)}"><h2>${esc(name)}</h2>
  ${records.length||samples.length?`<div class="sv-gallery-tile-grid">${records.map(x=>{
  const url=isVideo?safeLink(x.external_url):imageURL(x.image_url);

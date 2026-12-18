@@ -1,4 +1,4 @@
-import {renderBeneficiarySections} from './beneficiaries.js?v=6.9.3';
+import {renderBeneficiarySections} from './beneficiaries.js?v=6.11.1-full';
 import {mergeReferenceSchemes} from './schemes-reference.js?v=6.9.3';
 /** GramOS 2.8: Editable Government Schemes page, shared by demo and every village. */
 import {esc,loc,safeLink} from './utils.js?v=6.9.3';
@@ -29,7 +29,7 @@ function card(v,item,lang){
  const d=item.details||{};
  const url=safeLink(item.external_url);
  const summary=loc(item,'body',lang);
- return `<article class="sv-g-card">
+ return `<article class="sv-g-card" data-record-kind="schemes" data-record-id="${esc(item.id||'')}" data-record-slug="${esc(item.slug||'')}">
   <h3>${esc(title)}</h3><div class="sv-g-card-content">
   ${summary?`<div class="sv-g-part"><strong>${esc(cfg(v,'schemes_summary_label',lang,'थोडक्यात माहिती','Overview'))}:</strong>${paragraphs(summary).map(value=>`<p>${esc(value).replaceAll('\n','<br>')}</p>`).join('')}</div>`:''}
   ${infoBlock(v,item,'eligibility','schemes_eligibility_label',lang,'लाभार्थी पात्रता','Eligibility','list')}

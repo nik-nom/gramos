@@ -1,3 +1,4 @@
+import {specsFor} from './section-visibility.js?v=1';
 import {api,villageById,getSiteDraft,withVillageDraft} from './data.js?v=6.11.0-oneclick';
 import {loadChecklistRows} from './admin-checklist.js?v=2';
 import {quickChecklist,pageForPath,isAllowedEditorPath,userContentKinds} from './oneclick.js?v=1';
@@ -21,8 +22,8 @@ export function mountVisual(root){
  const allowed=path=>isAllowedEditorPath(path,limited);
  let page=limited?'leaders':'home',dirty=false;select.value=page;
  const open=(path,name)=>{if(!allowed(path))return false;if(dirty&&!confirm('जतन न केलेले बदल सोडायचे? फोटो पुन्हा निवडावे लागू शकतात.'))return false;dirty=false;label.textContent=name;editor.src=base+'/'+path;if(matchMedia('(max-width: 820px)').matches)host.querySelector('.gx-visual-panel').scrollIntoView({block:'start',behavior:'auto'});return true;};
- const controls=()=>{quick.replaceChildren();const choices=limited?[['मंत्री',content('leaders')],['पदाधिकारी',content('officials')],['बातम्या',content('news')],['फोटो',content('gallery')]]:[['पानाचे सर्व विभाग',routeFor(page)],['पानाचा मजकूर / सेटिंग्ज',page.startsWith('pages/')?routeFor(page):settings(({beneficiaries:'schemes',leaders:'home',staff:'about',facilities:'about'}[page]||page))],['अधिक घटक',content('page_elements','page='+encodeURIComponent(page.split('/')[0])+'&from='+encodeURIComponent(page.split('/')[0]))]];
- for(const [name,path] of choices){const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>open(path,name);quick.append(b);}};
+ const controls=()=>{quick.replaceChildren();const choices=limited?[['मंत्री',content('leaders')],['पदाधिकारी',content('officials')],['बातम्या',content('news')],['फोटो',content('gallery')]]:[['पानाचे सर्व विभाग',routeFor(page)],['पानाचा मजकूर / सेटिंग्ज',page.startsWith('pages/')?routeFor(page):settings(({beneficiaries:'schemes',leaders:'home',staff:'about',facilities:'about'}[page]||page))],['विभाग दाखवा / लपवा','visibility?page='+encodeURIComponent(page)],['अधिक घटक',content('page_elements','page='+encodeURIComponent(page.split('/')[0])+'&from='+encodeURIComponent(page.split('/')[0]))]];
+ for(const [name,path] of choices){const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>open(path,name);quick.append(b);}if(!limited){const d=document.createElement('details');const summary=document.createElement('summary');summary.textContent='या पानातील प्रत्येक विभाग';d.append(summary);for(const spec of specsFor(page)){const r=document.createElement('div');r.className='gx-visibility-row';const edit=document.createElement('button');edit.type='button';edit.textContent=spec.label;edit.onclick=()=>open(spec.key==='body'&&custom[page]?routeFor(page):spec.path,spec.label);const visibility=document.createElement('button');visibility.type='button';visibility.textContent='दाखवा / लपवा';visibility.onclick=()=>open('visibility?page='+encodeURIComponent(page)+'&section='+encodeURIComponent(spec.id),spec.label);r.append(edit,visibility);d.append(r);}quick.append(d);}};
  const tasksButton=host.querySelector('[data-one-tasks]'),tasks=host.querySelector('[data-one-check]'),progress=host.querySelector('[data-one-progress]'),taskList=host.querySelector('[data-one-list]'),count=host.querySelector('[data-one-count]');
  tasksButton.onclick=()=>{tasks.hidden=!tasks.hidden;tasksButton.setAttribute('aria-expanded',String(!tasks.hidden));};
  let checkGeneration=0;
@@ -37,7 +38,7 @@ export function mountVisual(root){
   }catch{if(generation!==checkGeneration)return;count.textContent='!';progress.textContent='स्थिती तपासता आली नाही. पूर्वावलोकन पुन्हा उघडा.';const retry=document.createElement('button');retry.textContent='पुन्हा तपासा';retry.onclick=loadTasks;taskList.append(retry);}
  }
  let restoreScroll=0;
- const refresh=(keepPosition=false)=>{try{restoreScroll=keepPosition===true?preview.contentWindow.scrollY:0;}catch{restoreScroll=0;}preview.src='/v/'+encodeURIComponent(slug)+(page==='home'?'':'/'+page)+'?preview=1';};
+ const refresh=(keepPosition=false)=>{try{restoreScroll=keepPosition===true?preview.contentWindow.scrollY:0;}catch{restoreScroll=0;}preview.src='/v/'+encodeURIComponent(slug)+(page==='home'?'':'/'+page)+'?preview=1&visual=1';};
  const choose=()=>{if(dirty&&!confirm('जतन न केलेले बदल सोडायचे?')){select.value=page;return;}dirty=false;page=select.value;controls();refresh();const path=routeFor(page);if(allowed(path))open(path,'पानाचे पर्याय');else {editor.removeAttribute('src');label.textContent='बदलण्यासाठी विभाग निवडा';}};
  select.onchange=choose;host.querySelector('[data-visual-refresh]').onclick=()=>{refresh(true);loadTasks();};host.querySelector('[data-visual-back]').onclick=()=>{const path=routeFor(page);if(allowed(path))open(path,'पानाचे पर्याय');};
  function decorate(){
@@ -48,17 +49,34 @@ export function mountVisual(root){
   const actual=parts[2]==='pages'&&parts[3]?'pages/'+decodeURIComponent(parts[3]):parts[2]||'home';
   if(actual!==page&&Array.from(select.options).some(o=>o.value===actual)){page=actual;select.value=actual;controls();}
   if(!doc.getElementById('gx-visual-style')){doc.addEventListener('submit',e=>{e.preventDefault();e.stopImmediatePropagation();},true);const s=doc.createElement('style');s.id='gx-visual-style';s.textContent='.gx-visual-marker{display:block!important;background:#1256BF!important;color:white!important;border:2px solid white!important;border-radius:6px!important;padding:9px 12px!important;font:700 15px system-ui!important;position:absolute!important;top:6px!important;right:6px!important;z-index:15!important;margin:0!important;cursor:pointer!important}';doc.head.append(s);}
-  const mark=(node,name,path)=>{if(!allowed(path)||node.dataset.gxVisualMarked)return;node.dataset.gxVisualMarked='1';const b=doc.createElement('button');b.type='button';b.className='gx-visual-marker';b.textContent='✎ '+name;b.onclick=e=>{e.preventDefault();e.stopPropagation();open(path,name);};if(doc.defaultView.getComputedStyle(node).position==='static')node.style.position='relative';if(node.tagName==='A'){const parent=node.parentElement;if(doc.defaultView.getComputedStyle(parent).position==='static')parent.style.position='relative';node.before(b);const place=()=>{b.style.left=(node.offsetLeft+4)+'px';b.style.top=(node.offsetTop+4)+'px';b.style.right='auto';};place();doc.defaultView.addEventListener('resize',place);}else node.prepend(b);};
+  const mark=(node,name,path)=>{if(!allowed(path)||node.dataset.gxVisualMarked)return;node.dataset.gxVisualMarked='1';const b=doc.createElement('button');b.type='button';b.className='gx-visual-marker';b.textContent='✎ '+name;b.onclick=e=>{e.preventDefault();e.stopPropagation();open(path,name);};if(doc.defaultView.getComputedStyle(node).position==='static')node.style.position='relative';if(node.tagName==='LI'){b.style.setProperty('position','static','important');node.append(b);}else if(node.tagName==='TR'){const cell=node.cells[0];if(cell){cell.style.position='relative';b.style.setProperty('position','static','important');cell.append(b);}}else if(node.tagName==='A'){const parent=node.parentElement;if(doc.defaultView.getComputedStyle(parent).position==='static')parent.style.position='relative';node.before(b);const place=()=>{b.style.left=(node.offsetLeft+4)+'px';b.style.top=(node.offsetTop+4)+'px';b.style.right='auto';};place();doc.defaultView.addEventListener('resize',place);}else node.prepend(b);};
   const galleryTypes=['meetings','campaigns','development','cultural','press','videos'];
   for(const [selector,name,path] of sections)doc.querySelectorAll(selector).forEach(n=>{if(!n.closest('[hidden]'))mark(n,name,path);});
   doc.querySelectorAll('.sv-n-tabpanel:not([hidden]) .sv-n-section').forEach(n=>{const key=n.closest('.sv-n-tabpanel')?.id.replace('notices-panel-','');mark(n,n.querySelector('h2')?.textContent||'सूचना',content('notices',key&&key!=='all'?'category='+key:''));});
   doc.querySelectorAll('.sv-gallery-group').forEach((n,i)=>{const type=n.dataset.galleryType||galleryTypes[i%6];mark(n,n.querySelector('h2')?.textContent||'फोटो',type==='videos'?content('videos'):content('gallery','category='+type));});
   doc.querySelectorAll('[data-person-kind][data-person-slug]').forEach(n=>{if(n.closest('[hidden]'))return;const k=n.dataset.personKind,slot=n.dataset.personSlug;if(!slot||!['leaders','officials'].includes(k))return;mark(n,'नाव / फोटो',content(k,'focus='+encodeURIComponent(slot)));});
   doc.querySelectorAll('[data-visual-photo-kind]').forEach(n=>{const k=n.dataset.visualPhotoKind,id=n.dataset.visualPhotoId,slot=n.dataset.visualPhotoSlot;if(!['banners','gallery'].includes(k))return;const path=id==='single'?settings('home','banner'):id?content(k,'edit='+encodeURIComponent(id)):slot?content(k,'template='+encodeURIComponent(slot)):content(k);mark(n,'फोटो बदला',path);});
+  doc.querySelectorAll('.sv-gallery-group .sv-gallery-tile:not([data-record-id]):not([data-visual-photo-slot])').forEach(n=>{const k=n.closest('.sv-gallery-group')?.dataset.galleryType;if(k)mark(n,k==='videos'?'व्हिडिओ जोडा':'फोटो निवडा',k==='videos'?content('videos','new=1'):content('gallery','category='+encodeURIComponent(k)+'&new=1'));});
+  doc.querySelectorAll('.sv-news-list-card:not([data-record-id])').forEach(n=>mark(n,'बातमी लिहा',content('news','new=1')));
+  doc.querySelectorAll('.sv-p-card:not([data-record-id])').forEach(n=>{const cat=['ongoing','completed','upcoming','other'].find(k=>n.closest('.sv-p-'+k));if(cat)mark(n,'प्रकल्पाची माहिती भरा',content('projects','category='+(cat==='other'?'unclassified':cat)+'&new=1'));});
+  doc.querySelectorAll('[data-visual-text]').forEach(n=>mark(n,'मजकूर बदला',settings('about')+'&focus='+encodeURIComponent(n.dataset.visualText)));
+  doc.querySelectorAll('[data-reference-card]').forEach(n=>mark(n,'अधिक माहिती बदला',settings('about')+'&focus=duty-'+encodeURIComponent(n.dataset.referenceCard)));
+  doc.querySelectorAll('[data-visual-village-fact]').forEach(n=>mark(n,'गावाची माहिती','settings'));
   doc.querySelectorAll('[data-record-kind][data-record-id]').forEach(n=>{
    if(n.closest('[hidden]'))return;
-   const {recordKind:k,recordId:id}=n.dataset;if(!id)return;
-   mark(n,'ही नोंद बदला',content(k,'edit='+encodeURIComponent(id)));
+   const {recordKind:k,recordId:id,recordSlug:slot}=n.dataset;if(!k||!id&&!slot)return;
+   const template=id?.startsWith('template-');const path=['about_facts','about_facilities','metrics','facilities'].includes(k)&&slot?content(k,'focus='+encodeURIComponent(slot)):template&&slot?content(k,'template='+encodeURIComponent(slot)):id?content(k,'edit='+encodeURIComponent(id)):content(k);
+   mark(n,'ही नोंद बदला',path);
+  });
+  doc.querySelectorAll('[data-visual-value-slot]').forEach(n=>{if(n.dataset.visualValueSlot)mark(n,'संख्या बदला',content('about_facilities','focus='+encodeURIComponent(n.dataset.visualValueSlot)));});
+  const hidden=new Set((doc.querySelector('[data-gramos-visibility-edit]')?.dataset.gramosVisibilityEdit||'').split(' '));
+  for(const spec of specsFor(actual))doc.querySelectorAll(spec.selector).forEach(n=>{
+   if(n.closest('[hidden]'))return;mark(n,spec.label,spec.path);
+   if(limited||n.dataset.gxVisibilityMarked)return;n.dataset.gxVisibilityMarked='1';
+   const button=doc.createElement('button');button.type='button';button.className='gx-visual-marker gx-visual-visibility';button.textContent=hidden.has(spec.key)?'लपवले आहे · दाखवा':'दाखवा / लपवा';
+   button.style.setProperty('top','46px','important');button.onclick=e=>{e.preventDefault();e.stopPropagation();open('visibility?page='+encodeURIComponent(actual)+'&section='+encodeURIComponent(spec.id),spec.label);};
+   if(doc.defaultView.getComputedStyle(n).position==='static')n.style.position='relative';
+   if(n.tagName==='A'){n.after(button);button.style.setProperty('position','relative','important');button.style.setProperty('top','0','important');}else n.prepend(button);
   });
   const main=doc.querySelector('main');if(main&&page!=='home'&&!main.querySelector('.gx-visual-marker'))mark(main,'या पानातील माहिती',routeFor(page));
  }

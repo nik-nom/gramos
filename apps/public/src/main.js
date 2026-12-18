@@ -1,5 +1,6 @@
+import {applySectionTabs} from './section-visibility.js?v=1';
 import {browserRoute,cleanPath} from './domain-routing-v694.mjs';
-import {renderPublic} from './public.js?v=6.10.8-visual1';
+import {renderPublic} from './public.js?v=6.11.1-full';
 // Public deployment: the administrator bundle is excluded.
 const renderAdmin=async()=>'<main><h1>Not found</h1></main>';
 const submitAdminForm=async()=>false;
@@ -112,6 +113,7 @@ async function render(){
    if(run!==pendingRender)return;
    document.documentElement.lang=currentRoute[0]==='admin'?lang:'mr';
    app.innerHTML=html;
+   applySectionTabs(app);
    const bound=boundDomainSlug();if(bound){for(const a of app.querySelectorAll('a[href]')){const url=new URL(a.href,location.origin);if(url.origin===location.origin){const path=cleanPath(url.pathname,bound);if(path!==url.pathname)a.href=path+url.search+url.hash;}}}
    if(currentRoute[0]==='admin'){
      const content=app.querySelector('.admin-content');const heading=content?.querySelector('.admin-page-top');if(heading&&heading.parentElement===content)content.prepend(heading);

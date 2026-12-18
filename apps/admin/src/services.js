@@ -27,7 +27,7 @@ function available(v,items,l,prefix,preview=false){
  <div class="sv-l-services">${list.map((x,i)=>{
    const required=metadata(x,'required_documents',l),process=metadata(x,'process',l);
    const fee=metadata(x,'fee',l),duration=metadata(x,'duration',l);
-   return `<article class="sv-l-service" id="${prefix}-service-${i}">
+   return `<article class="sv-l-service" data-record-kind="services" data-record-id="${esc(x.id||'')}" data-record-slug="${esc(x.slug||'')}" id="${prefix}-service-${i}">
     <h3>${esc(loc(x,'title',l))}</h3>
     ${loc(x,'body',l)?`<p>${esc(loc(x,'body',l))}</p>`:''}
     ${required?`<div class="sv-l-detail"><h4>${esc(cfg(v,'services_documents_label',l,'आवश्यक कागदपत्रे','Required documents'))}:</h4>${bullets(required)}</div>`:''}
@@ -40,7 +40,7 @@ function available(v,items,l,prefix,preview=false){
 function steps(v,items,l,preview=false){
  const list=rows(items,'service_steps',preview);
  return `<section class="sv-l-section sv-l-steps"><h2>${esc(tabTitle(v,'steps',l))}</h2>
- <div class="sv-l-step-grid">${list.map((x,i)=>`<article class="sv-l-step"><span class="sv-l-step-number">${i+1}</span><div><h3>${esc(loc(x,'title',l))}</h3><p>${esc(loc(x,'body',l))}</p></div></article>`).join('')}</div>
+ <div class="sv-l-step-grid">${list.map((x,i)=>`<article class="sv-l-step" data-record-kind="service_steps" data-record-id="${esc(x.id||'')}" data-record-slug="${esc(x.slug||'')}"><span class="sv-l-step-number">${i+1}</span><div><h3>${esc(loc(x,'title',l))}</h3><p>${esc(loc(x,'body',l))}</p></div></article>`).join('')}</div>
  </section>`;
 }
 const pdfURL=url=>{
@@ -52,7 +52,7 @@ function forms(v,items,l,preview=false){
  const list=rows(items,'service_forms',preview);
  return `<section class="sv-l-section sv-l-forms"><h2>${esc(tabTitle(v,'forms',l))}</h2>
  <div class="sv-l-form-grid">${list.map(x=>{const url=pdfURL(x.external_url),builtin=referenceFormsPaths.has(url);
- return `<article class="sv-l-download"><h3>${esc(loc(x,'title',l))}</h3>
+ return `<article class="sv-l-download" data-record-kind="service_forms" data-record-id="${esc(x.id||'')}" data-record-slug="${esc(x.slug||'')}"><h3>${esc(loc(x,'title',l))}</h3>
  ${loc(x,'body',l)&&(!x.template_default||['employment-registration','building-permission','monthly-report-template'].includes(x.slug))?`<p>${esc(loc(x,'body',l))}</p>`:''}
  ${url?`<a class="sv69-download" href="${esc(url)}" download="${esc(loc(x,'title',l))}.pdf" ${builtin?'':'target="_blank" rel="noopener noreferrer"'} aria-label="Download PDF — ${esc(loc(x,'title',l))}">Download PDF</a>`:`<span class="sv-l-download-unavailable">${tr(l,'दस्तऐवज अद्याप जोडलेला नाही','Document not uploaded')}</span>`}
  </article>`;}).join('')}</div></section>`;
@@ -65,7 +65,7 @@ function citizenLinks(v,items,l,preview=false){
    const href=safeLink(x.external_url);
    const color=allowedColors.has(x.details?.color)?x.details.color:'blue';
    const title=esc(loc(x,'title',l));
-   return `<article class="sv-l-link-card sv-l-link-${color}"><h3>${title}</h3>
+   return `<article class="sv-l-link-card sv-l-link-${color}" data-record-kind="service_links" data-record-id="${esc(x.id||'')}" data-record-slug="${esc(x.slug||'')}"><h3>${title}</h3>
     ${href?`<a href="${esc(href)}" target="_blank" rel="noopener noreferrer" aria-label="${title}">${esc(href.replace(/^https:\/\//,''))}</a>`:
     `<span class="sv-l-link-no-url">${tr(l,'अधिकृत लिंक अद्याप जोडलेली नाही.','Official link not added yet.')}</span>`}</article>`;
  }).join('')}</div></section>`;

@@ -28,9 +28,13 @@ function renderFacts(v,items,l){
   [tr(l,'तालुका','Taluka'),loc(v,'taluka',l)],
   [tr(l,'जिल्हा','District'),loc(v,'district',l)]
  ].filter(([,value])=>value);
- const split=(type)=>facts.filter(f=>(f.details?.group||'basic')===type).map(x=>[loc(x,'title',l),meta(x,'value',l)||x.details?.value||loc(x,'body',l)]).filter(([k,val])=>k&&val);
- const list=(pairs)=>pairs.length?`<ul class="sv-a-facts">${pairs.map(([name,value])=>`<li><span>${text(name)} :</span> ${text(value)}</li>`).join('')}</ul>`:`<ul class="sv-a-facts sv-a-facts-empty"><li>${text(tr(l,'अधिक माहिती ॲडमिनमधून प्रकाशित करा.','Publish additional information from the admin.'))}</li></ul>`;
+ const split=(type)=>facts.filter(f=>(f.details?.group||'basic')===type).map(x=>[loc(x,'title',l),meta(x,'value',l)||x.details?.value||loc(x,'body',l),x]).filter(([k,val])=>k&&val);
+ const list=(pairs)=>pairs.length?`<ul class="sv-a-facts">${pairs.map(([name,value,record])=>`<li ${record?`data-record-kind="about_facts" data-record-id="${text(record.id||'')}" data-record-slug="${text(record.slug)}"`:'data-visual-village-fact="1"'}><span>${text(name)} :</span> ${text(value)}</li>`).join('')}</ul>`:`<ul class="sv-a-facts sv-a-facts-empty"><li>${text(tr(l,'अधिक माहिती ॲडमिनमधून प्रकाशित करा.','Publish additional information from the admin.'))}</li></ul>`;
  const prim=split('basic'),pop=split('population');
+ if(v._visualEditing){
+  const slots=[['village-area','गावाचे क्षेत्रफळ','basic'],['established-year','स्थापना वर्ष','basic'],['total-population','एकूण लोकसंख्या','population'],['male-population','पुरुष लोकसंख्या','population'],['female-population','महिला लोकसंख्या','population'],['households','एकूण कुटुंब संख्या','population']];
+  for(const [slug,title,group] of slots)if(!facts.some(x=>x.slug===slug||x.title_mr===title))(group==='basic'?prim:pop).push([title,'माहिती भरा',{slug}]);
+ }
  return `<section class="sv-a-primary sv-about-info sv-about-section">
    <h2 class="sv-a-heading">${text(cfg(v,'about_information_heading',l)||cfg(v,'about_info_heading',l)||tr(l,'ग्रामपंचायत माहिती','Gram Panchayat Information'))}</h2>
    <div class="sv-a-factgrid"><div><h3>${text(title(v,'about_primary_heading',l,'प्राथमिक माहिती','Basic Information'))}</h3>${list([...fixed,...prim])}</div>
@@ -44,8 +48,8 @@ function renderMission(v,l){
  const first=(l==='mr'?FIXED_MISSION_MR:FIXED_MISSION_EN);
  const second=(l==='mr'?FIXED_VALUES_MR:FIXED_VALUES_EN);
  return `<section class="sv-about-pillars sv-about-section sv-a-pillars">
-    <article><h2 class="sv-a-heading">◎ ${text(tr(l,'दृष्टिकोन व ध्येय','Vision and Mission'))}</h2>${bulletList([...first,...extrasMission].join('\n'))}</article>
-    <article><h2 class="sv-a-heading">♧ ${text(tr(l,'मूलभूत मूल्ये','Core Values'))}</h2>${bulletList([...second,...extrasValues].join('\n'))}</article>
+    <article data-visual-text="mission"><h2 class="sv-a-heading">◎ ${text(tr(l,'दृष्टिकोन व ध्येय','Vision and Mission'))}</h2>${bulletList([...first,...extrasMission].join('\n'))}</article>
+    <article data-visual-text="values"><h2 class="sv-a-heading">♧ ${text(tr(l,'मूलभूत मूल्ये','Core Values'))}</h2>${bulletList([...second,...extrasValues].join('\n'))}</article>
   </section>`;
 }
 /** Plain-text extra information. No nested cards and no photographs on All Information. */
@@ -54,7 +58,7 @@ function renderExtra(v,items,l){
  if(!list.length)return '';
  return `<section class="sv-about-section sv-a-extra-plain">
    <h2 class="sv-a-heading">${text(cfg(v,'about_sections_heading',l)||tr(l,'ग्रामपंचायतीची अधिक माहिती','More About the Village'))}</h2>
-   ${list.map(x=>`<div class="sv-a-extra-entry">
+   ${list.map(x=>`<div class="sv-a-extra-entry" data-record-kind="about_sections" data-record-id="${text(x.id||'')}" data-record-slug="${text(x.slug||'')}">
      ${loc(x,'title',l)?`<h3>${text(loc(x,'title',l))}</h3>`:''}
      ${rows(loc(x,'body',l)).map(line=>`<p>${text(line)}</p>`).join('')}
    </div>`).join('')}
@@ -99,7 +103,7 @@ function committeeTables(v,items,l){
  return [...grouped.values()].sort((a,b)=>a.order-b.order).map((g,i)=>`<section class="sv-a-committee sv-about-section"><h2 class="sv-a-heading">${i+1}) ${text(g.label)}</h2>
   ${g.rows.length?`<div class="sv-a-table-scroll"><table class="sv-a-table"><thead><tr>
     <th>${text(title(v,'about_column_no',l,'अ.','No.'))}</th><th>${text(title(v,'about_column_name',l,'नाव','Name'))}</th><th>${text(title(v,'about_column_designation',l,'पदनाम','Designation'))}</th><th>${text(title(v,'about_column_role',l,'समितीतील पद','Committee Role'))}</th>
-   </tr></thead><tbody>${g.rows.map((x,j)=>`<tr><td>${j+1}</td><td>${text(loc(x,'title',l))}</td><td>${text(loc(x,'subtitle',l))}</td><td>${text(meta(x,'committee_role',l))}</td></tr>`).join('')}</tbody></table></div>`:empty(l,v)}</section>`).join('');
+   </tr></thead><tbody>${g.rows.map((x,j)=>`<tr data-record-kind="committees" data-record-id="${text(x.id||'')}" data-record-slug="${text(x.slug||'')}"><td>${j+1}</td><td>${text(loc(x,'title',l))}</td><td>${text(loc(x,'subtitle',l))}</td><td>${text(meta(x,'committee_role',l))}</td></tr>`).join('')}</tbody></table></div>`:empty(l,v)}</section>`).join('');
 }
 /**
  * The four reference infrastructure headings are always visible, in the same
@@ -126,7 +130,7 @@ function facilityCards(v,items,l){
    // Exact aliases prevent job-card household metrics being mistaken for total households.
    return tokens.some(token=>keys.includes(token));
  };
- const card=(label,value,empty=false)=>`<article class="sv-a-facility${empty?' sv-a-facility-placeholder':''}"><h3>${text(label)}</h3><strong class="${empty?'sv-a-no-data':''}">${text(empty?'No Data':value)}</strong></article>`;
+ const card=(label,value,empty=false,record=null,slot='')=>`<article class="sv-a-facility${empty?' sv-a-facility-placeholder':''}" data-visual-value-slot="${text(slot)}" data-record-kind="${text(record?.kind||'')}" data-record-id="${text(record?.id||'')}" data-record-slug="${text(record?.slug||'')}"><h3>${text(label)}</h3><strong class="${empty?'sv-a-no-data':''}">${text(empty?'No Data':value)}</strong></article>`;
  const standard=INFRASTRUCTURE_LABELS.map(metric=>{
    const index=saved.findIndex((x,i)=>!used.has(i)&&matches(x,metric));
    const record=index>=0?saved[index]:null;
@@ -134,9 +138,9 @@ function facilityCards(v,items,l){
    const stored=record ? (meta(record,'value',l)||record.details?.value||loc(record,'body',l)) : undefined;
    const configured=settings?.infrastructure_metrics?.[metric.key] ?? settings?.[`facility_${metric.key}`];
    const value=hasMetricValue(stored)?stored:configured;
-   return card(metric[l],value,!hasMetricValue(value));
+   return card(metric[l],value,!hasMetricValue(value),record,metric.key==='job_card_households'?'job-card-households':metric.key);
  });
- const extra=saved.flatMap((x,i)=>used.has(i)?[]:[card(loc(x,'title',l),meta(x,'value',l)||x.details?.value||loc(x,'body',l)||'—')]);
+ const extra=saved.flatMap((x,i)=>used.has(i)?[]:[card(loc(x,'title',l),meta(x,'value',l)||x.details?.value||loc(x,'body',l)||'—',false,x)]);
  return `<div class="sv-a-facility-background"><div class="sv-a-facility-grid">${[...standard,...extra].join('')}</div></div>`;
 }
 
@@ -155,13 +159,13 @@ function dutyCards(v,items,l){
    return same;
   }).flatMap(it=>rows(loc(it,'body',l)));
   const originals=l==='mr'?x.bullets_mr:x.bullets_en;
-  return `<article class="sv-a-duty sv-about-section sv-a-duty-reference" data-reference-card="${text(x.key)}" style="--a-accent:${color}"><h3><span class="sv-a-duty-icon">${text(symbol)}</span>${text(heading)}</h3>${bulletList([...originals,...supplement].join('\n'))}</article>`;
+  return `<article class="sv-a-duty sv-about-section sv-a-duty-reference" data-reference-card="${text(x.key)}" style="--a-accent:${color}"><h3><span class="sv-a-duty-icon">${text(symbol)}</span>${text(heading)}</h3>${bulletList([...originals,...supplement,...rows(v.site_settings?.['duty_notes_'+x.key])].join('\n'))}</article>`;
  };
  const fixed=FIXED_DUTIES.map((x,i)=>card(x,i));
  const extras=custom.filter((_,i)=>!assigned.has(i)).map((x,i)=>{
   const color=/^#[0-9a-fA-F]{6}$/.test(x.details?.accent||'')?x.details.accent:'#34495e';
   const symbol=String(x.details?.icon||'●').slice(0,5);
-  return `<article class="sv-a-duty sv-about-section sv-a-duty-extra" style="--a-accent:${color}"><h3><span class="sv-a-duty-icon">${text(symbol)}</span>${text(loc(x,'title',l))}</h3>${bulletList(loc(x,'body',l))}</article>`;
+  return `<article class="sv-a-duty sv-about-section sv-a-duty-extra" data-record-kind="duties" data-record-id="${text(x.id||'')}" data-record-slug="${text(x.slug||'')}" style="--a-accent:${color}"><h3><span class="sv-a-duty-icon">${text(symbol)}</span>${text(loc(x,'title',l))}</h3>${bulletList(loc(x,'body',l))}</article>`;
  });
  const both=[...fixed,...extras];
  return `<div class="sv-a-duties-grid"><div class="sv-a-duty-column">${both.filter((_,i)=>i%2===0).join('')}</div><div class="sv-a-duty-column">${both.filter((_,i)=>i%2===1).join('')}</div></div>`;
@@ -186,7 +190,7 @@ function aboutElements(items,l,tab){
    else if(type==='image')contents=image?`<img class="sv-a-custom-image" loading="lazy" decoding="async" src="${esc(image)}" alt="${text(heading)}">`:`<img class="sv-a-custom-image" src="/assets/placeholders/photo.svg" alt="">`;
    else if(type==='text')contents=lines.length?`<div class="sv-a-custom-text">${lines.map(s=>`<p>${text(s)}</p>`).join('')}</div>`:'';
    const link=safeLink(x.external_url);
-   return `<section class="sv-a-block sv-about-section sv-a-block-${type}">${heading?`<h2 class="sv-a-heading">${text(heading)}</h2>`:''}${contents}${type!=='image'&&image?`<img class="sv-a-custom-image" loading="lazy" decoding="async" src="${esc(image)}" alt="${text(heading)}">`:''}${link?`<a href="${esc(link)}" rel="noopener noreferrer" target="_blank">${tr(l,'अधिक माहिती','More information')} ↗</a>`:''}</section>`;
+   return `<section class="sv-a-block sv-about-section sv-a-block-${type}" data-record-kind="about_blocks" data-record-id="${text(x.id||'')}" data-record-slug="${text(x.slug||'')}">${heading?`<h2 class="sv-a-heading">${text(heading)}</h2>`:''}${contents}${type!=='image'&&image?`<img class="sv-a-custom-image" loading="lazy" decoding="async" src="${esc(image)}" alt="${text(heading)}">`:''}${link?`<a href="${esc(link)}" rel="noopener noreferrer" target="_blank">${tr(l,'अधिक माहिती','More information')} ↗</a>`:''}</section>`;
  }).join('');
 }
 export function renderAboutPage(v,items,l){
@@ -197,10 +201,10 @@ export function renderAboutPage(v,items,l){
  const tablabel=(id,m,e)=>title(v,`about_tab_${id}`,l,m,e);
  const content={
   info:`${renderFacts(v,items,l)}${renderMission(v,l)}
-    <section class="sv-about-section sv-a-info-subsection"><h2 class="sv-a-heading">${text(title(v,'about_representatives_heading',l,'निवडून आलेले पदाधिकारी','Elected Representatives'))}</h2>${people(v,items,l,'representatives')}</section>
-    <section class="sv-about-section sv-a-info-subsection"><h2 class="sv-a-heading">${text(title(v,'about_staff_heading',l,'कर्मचारी माहिती','Staff Information'))}</h2>${people(v,items,l,'staff')}</section>
-    <section class="sv-about-section sv-a-info-subsection"><h2 class="sv-a-heading">${text(title(v,'about_committees_heading',l,'ग्रामपंचायत समित्या','Gram Panchayat Committees'))}</h2>${committeeTables(v,items,l)}</section>
-    <section class="sv-about-section sv-a-info-subsection"><h2 class="sv-a-heading">${text(title(v,'about_facilities_heading',l,'ग्राम पायाभूत सुविधा','Village Facilities'))}</h2>${facilityCards(v,items,l)}</section>
+    <section class="sv-about-section sv-a-info-subsection" data-visibility-about="officials"><h2 class="sv-a-heading">${text(title(v,'about_representatives_heading',l,'निवडून आलेले पदाधिकारी','Elected Representatives'))}</h2>${people(v,items,l,'representatives')}</section>
+    <section class="sv-about-section sv-a-info-subsection" data-visibility-about="staff"><h2 class="sv-a-heading">${text(title(v,'about_staff_heading',l,'कर्मचारी माहिती','Staff Information'))}</h2>${people(v,items,l,'staff')}</section>
+    <section class="sv-about-section sv-a-info-subsection" data-visibility-about="committees"><h2 class="sv-a-heading">${text(title(v,'about_committees_heading',l,'ग्रामपंचायत समित्या','Gram Panchayat Committees'))}</h2>${committeeTables(v,items,l)}</section>
+    <section class="sv-about-section sv-a-info-subsection" data-visibility-about="facilities"><h2 class="sv-a-heading">${text(title(v,'about_facilities_heading',l,'ग्राम पायाभूत सुविधा','Village Facilities'))}</h2>${facilityCards(v,items,l)}</section>
     ${renderExtra(v,items,l)}${aboutElements(items,l,'info')}`,
   officials:`<h2 class="sv-a-heading">${text(title(v,'about_representatives_heading',l,'निवडून आलेले पदाधिकारी','Elected Representatives'))}</h2>${people(v,items,l,'representatives')}${aboutElements(items,l,'officials')}`,
   staff:`<h2 class="sv-a-heading">${text(title(v,'about_staff_heading',l,'कर्मचारी माहिती','Staff Information'))}</h2>${people(v,items,l,'staff')}${aboutElements(items,l,'staff')}`,

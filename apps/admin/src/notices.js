@@ -24,7 +24,7 @@ const dateLabel=(value,lang)=>{
 const card=(v,x,index,type,lang)=>{
   const url=(referenceNoticePaths.has(x.external_url)?x.external_url:safePdfURL(x.external_url))||(v.slug==='demo' && x.external_url==='/assets/reference-demo/notice-sample.pdf' ? x.external_url : '');
   const date=dateLabel(x.details?.event_date,lang);
-  return `<article class="sv-n-card">
+  return `<article class="sv-n-card" data-record-kind="notices" data-record-id="${esc(x.id||'')}" data-record-slug="${esc(x.slug||'')}">
     <h3>${index+1}. ${esc(loc(x,'title',lang))}</h3>
     ${date?`<p class="sv-n-date"><span aria-hidden="true">▣</span><time datetime="${esc(x.details.event_date)}">${esc(date)}</time></p>`:''}
     ${loc(x,'body',lang)?`<p>${esc(loc(x,'body',lang))}</p>`:''}
@@ -36,7 +36,7 @@ const pane=(v,items,type,lang)=>{
   const list=listOf(items,type);
   const name=defaultTabs[type];
   const heading=cfg(v,`notices_section_${type}`,lang,...name);
-  return `<section class="sv-n-section"><h2><span class="sv-n-bell" aria-hidden="true">♟</span>${esc(heading)}</h2>
+  return `<section class="sv-n-section" data-notice-type="${esc(type)}"><h2><span class="sv-n-bell" aria-hidden="true">♟</span>${esc(heading)}</h2>
     ${list.length?`<div class="sv-n-grid">${list.map((x,i)=>card(v,x,i,type,lang)).join('')}</div>`:
       `<p class="sv-n-empty">${esc(cfg(v,'notices_empty',lang,'अद्याप कोणतीही माहिती प्रकाशित झालेली नाही.','No documents have been published yet.'))}</p>`}
   </section>`;
