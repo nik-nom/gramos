@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+const id='11111111-1111-1111-1111-111111111111';
+let received,fail=false;
+const storage={from(bucket){assert.equal(bucket,'village-media');return {async upload(path,file,options){received={path,file,options};return fail?{error:{message:'permission denied'}}:{error:null}},getPublicUrl(path){return {data:{publicUrl:'https://mock.supabase.co/storage/v1/object/public/village-media/'+path}}}}}};
+globalThis.window={GRAMOS_CONFIG:{supabaseUrl:'https://mock.supabase.co',supabaseAnonKey:'test-key'},supabase:{createClient:()=>({storage})}};
+globalThis.location={pathname:'/admin'};
+const {uploadPublicImage}=await import('../apps/admin/src/data.js');
+const jpg=new File([new Uint8Array([255,216,255,224,0,0,0,0,0,0,0,0,0,0,0,0])],'IMG.JPG');
+const url=await uploadPublicImage(jpg,id);
+assert.match(url,/\/village-media\/11111111-1111-1111-1111-111111111111\/[a-f0-9-]+\.jpg$/);
+assert.equal(received.options.contentType,'image/jpeg');assert.equal(received.options.upsert,false);
+await assert.rejects(uploadPublicImage(new File(['not an image'],'photo.heic'),id),/HEIC/);
+fail=true;await assert.rejects(uploadPublicImage(jpg,id),/permission denied/);
+console.log('PASS: file type detection, public storage URL, unique path, storage errors (mock)');

@@ -1,14 +1,14 @@
-import {mountVisual,embeddedEditor} from './visual-editor.js?v=1';
-import {api,accessRole,getSession} from './data.js?v=6.10.8-visual1';
-const renderPublic=async(...args)=>(await import('./public.js?v=6.10.8-visual1')).renderPublic(...args);
-import {renderAdmin,submitAdminForm,adminAction,imageUpload,documentUpload,excelUpload} from './admin.js?v=6.10.8-visual1';
+import {mountVisual,embeddedEditor} from './visual-editor.js?v=2';
+import {api,accessRole,getSession} from './data.js?v=6.10.9-simple2';
+const renderPublic=async(...args)=>(await import('./public.js?v=6.10.9-simple2')).renderPublic(...args);
+import {renderAdmin,submitAdminForm,adminAction,imageUpload,documentUpload,excelUpload} from './admin.js?v=6.10.9-simple2';
 import {previewCSV} from './admin-experience.js?v=6.9.3';
 import {esc,notif} from './utils.js?v=6.9.3';
 
 const app=document.getElementById('app');
 const getLanguage=()=>{try{return localStorage.getItem('gramos-language')==='en'?'en':'mr';}catch{return 'mr';}};
 const saveLanguage=value=>{try{localStorage.setItem('gramos-language',value);}catch{}};
-let lang=getLanguage();
+let lang=embeddedEditor()?'mr':getLanguage();
 let role={admin:false,ids:[],editorIds:[],reviewerIds:[]};
 let pendingRender=0;
 let inboxTimer=null;
@@ -131,7 +131,7 @@ async function render(){
        if(image.complete)check();
      }
      const focused=app.querySelector('.gx-check-focus');if(focused)requestAnimationFrame(()=>{if(focused.isConnected)focused.scrollIntoView({block:'center',behavior:'instant'});});
-     for(const input of app.querySelectorAll('#leadershipForm input[type="file"]')){
+     for(const input of app.querySelectorAll('#leadershipForm input[type="file"],form[data-form="limitedPeopleForm"] input[type="file"]')){
        const card=input.closest('.gx-leader-card'),image=card?.querySelector('[data-gx-person-photo]');if(!image)continue;
        const original=image.src;
        const status=document.createElement('small');status.className='gx62-file-status';status.setAttribute('aria-live','polite');input.closest('label')?.after(status);
@@ -433,12 +433,21 @@ app.addEventListener('input',e=>{
  }
 });
 
+app.addEventListener('click',e=>{
+ const b=e.target.closest?.('[data-clear-record-photo]');if(!b)return;
+ const form=b.closest('form'),target=form?.querySelector('[name="image_url"]');
+ if(!target)return;
+ const file=form.querySelector('[data-image-input]');if(file){if(file.dataset.uploading==='true'){notif('फोटो अपलोड होत आहे. कृपया थांबा.',true);return;}delete file.dataset.uploadFailed;file.value='';const status=file.closest('label')?.nextElementSibling;if(status?.matches('.gx62-file-status'))status.textContent='फोटो निवडलेला नाही';}
+ target.value='';const image=form.querySelector('[data-record-photo]');if(image)image.src='/assets/placeholders/photo.svg';
+ form.querySelector('[data-record-photo-empty]')?.removeAttribute('hidden');
+ form.dataset.dirty='true';target.dispatchEvent(new Event('input',{bubbles:true}));
+});
 app.addEventListener('change',async e=>{
  if(e.target.matches('input[data-gx-csv-input]')){
    try{await previewCSV(e.target);}catch(error){notif(error.message||'CSV could not be opened',true);}
  }else if(e.target.matches('input[data-image-input]')){
    const input=e.target,status=input.closest('label')?.nextElementSibling;
-   try{await imageUpload(input);if(input.files?.length&&status?.matches('.gx62-file-status'))status.textContent=lang==='mr'?'फोटो अपलोड झाला — जतन करा':'Photo uploaded — save changes';}
+   try{if(!input.files?.length)return;if(status?.matches('.gx62-file-status'))status.textContent='फोटो अपलोड होत आहे…';await imageUpload(input);if(status?.matches('.gx62-file-status'))status.textContent='✓ फोटो अपलोड झाला — वेबसाइटवर दाखवण्यासाठी जतन करा';}
    catch(error){if(status?.matches('.gx62-file-status'))status.textContent=lang==='mr'?'अपलोड अयशस्वी — पुन्हा प्रयत्न करा':'Upload failed — try again';notif(error.message||'Upload failed',true);}
  }else if(e.target.matches('input[data-excel-input]')){
    try{await excelUpload(e.target);}catch(error){notif(error.message||'Excel upload failed',true);}
@@ -449,8 +458,9 @@ app.addEventListener('change',async e=>{
 
 app.addEventListener('submit',async e=>{
  const form=e.target;
- if(!['placeholderSettingsForm','limitedPeopleForm','domainForm','googleVerifyForm','grantSuperAdminForm','navbarBrandingForm','homeForm','footerForm','seoSettingsForm','contactSettingsForm','loginForm','recoverPasswordForm','setPasswordForm','settingsForm','aboutSettingsForm','serviceSettingsForm','projectSettingsForm','schemeSettingsForm','beneficiarySettingsForm','noticeSettingsForm','newsSettingsForm','gallerySettingsForm','createVillageForm','createStaffLoginForm','clientRecordForm','leadershipForm','contentForm','staffAccessForm','visitorForm'].includes(form.dataset.form||form.id))return;
+ if(!['simpleValueForm','placeholderSettingsForm','limitedPeopleForm','domainForm','googleVerifyForm','grantSuperAdminForm','navbarBrandingForm','homeForm','footerForm','seoSettingsForm','contactSettingsForm','loginForm','recoverPasswordForm','setPasswordForm','settingsForm','aboutSettingsForm','serviceSettingsForm','projectSettingsForm','schemeSettingsForm','beneficiarySettingsForm','noticeSettingsForm','newsSettingsForm','gallerySettingsForm','createVillageForm','createStaffLoginForm','clientRecordForm','leadershipForm','contentForm','staffAccessForm','visitorForm'].includes(form.dataset.form||form.id))return;
  e.preventDefault();
+ if(form.querySelector('[data-upload-failed="true"]')){notif('फोटो अपलोड अयशस्वी. पुन्हा फोटो निवडा किंवा फोटो काढा.',true);return;}
  if(form.querySelector('[data-uploading="true"]')){notif('Image upload is still in progress. Save after it finishes.',true);return;}
  const button=e.submitter||form.querySelector('[type="submit"]');if(button?.disabled)return;
  form.dataset.saveMode=e.submitter?.dataset.saveMode||'publish';

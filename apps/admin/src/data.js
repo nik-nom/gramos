@@ -63,7 +63,13 @@ export async function compressImage(file, {maxDimension=1920, quality=.84, prese
  finally{image?.close?.();}
 }
 export async function uploadPublicImage(file,villageId,{preserveOriginal=false}={}) {
- if (!file || !['image/jpeg','image/png','image/webp'].includes(file.type)) throw new Error('Upload a JPG, PNG or WebP image.');
+ if (!file?.size) throw new Error('फोटो निवडा / Choose a photo first.');
+ if (!['image/jpeg','image/png','image/webp'].includes(file.type)) {
+   const h=new Uint8Array(await file.slice(0,16).arrayBuffer());
+   const type=h[0]===255&&h[1]===216&&h[2]===255?'image/jpeg':h[0]===137&&h[1]===80&&h[2]===78&&h[3]===71?'image/png':String.fromCharCode(...h.slice(0,4))==='RIFF'&&String.fromCharCode(...h.slice(8,12))==='WEBP'?'image/webp':'';
+   if(!type)throw new Error('JPG, PNG किंवा WebP फोटो निवडा. iPhone HEIC फोटो आधी JPG मध्ये रूपांतरित करा.');
+   file=new File([file],file.name,{type,lastModified:file.lastModified});
+ }
  if (file.size>24*1024*1024) throw new Error('Choose an image smaller than 24 MB (it will be compressed before upload).');
  if (!api) throw new Error('Supabase connection unavailable.');
  const optimized=await compressImage(file,{maxDimension:1920,quality:.84,preserveOriginal});
@@ -71,8 +77,8 @@ export async function uploadPublicImage(file,villageId,{preserveOriginal=false}=
  const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[optimized.type];
  const path=`${villageId}/${crypto.randomUUID()}.${ext}`;
  const {error}=await api.storage.from('village-media').upload(path,optimized,{contentType:optimized.type,upsert:false,cacheControl:'31536000'});
- if (error) throw new Error(error.message);
- return storageUrl(path);
+ if (error) throw new Error('फोटो अपलोड अयशस्वी / Upload failed: '+error.message);
+ const url=storageUrl(path);if(!/^https:\/\//.test(url))throw new Error('Uploaded photo URL unavailable. Retry.');return url;
 }
 
 /** Public PDF forms only; never upload citizen-submitted files here. */

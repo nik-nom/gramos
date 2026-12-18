@@ -1,5 +1,5 @@
 /** GramOS v4.9 — one village per customer; records persist in Supabase, not in Vercel filesystem. */
-import {api,call,adminVillages} from './data.js?v=6.10.8-visual1';
+import {api,call,adminVillages} from './data.js?v=6.10.9-simple2';
 import {esc,loc,notif} from './utils.js?v=6.9.3';
 import {clientsCSV,clientsXLSX} from './client-export.mjs?v=6.9.3';
 const tr=(l,m,e)=>l==='mr'?m:e;

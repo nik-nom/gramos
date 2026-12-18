@@ -50,7 +50,7 @@ try{
    assert.equal(await preview.locator('.sv-gallery-group[data-gallery-type="development"]').count(),0);
    assert.ok(await preview.locator('.sv-gallery-group[data-gallery-type="meetings"]').count()>0);
    await preview.getByRole('button',{name:'✎ सभा',exact:true}).first().click();
-   await editor.locator('.admin-page-top').first().waitFor();
+   await editor.locator('.gx-simple-section').first().waitFor();
    assert.match(await page.locator('[data-visual-edit]').getAttribute('src'),/category=meetings/);
    await page.getByRole('link',{name:'मुख्य सेटिंग्ज →'}).click();
    await page.getByRole('heading',{name:'मुख्य सेटिंग्ज',exact:true}).waitFor();
