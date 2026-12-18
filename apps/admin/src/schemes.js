@@ -1,4 +1,4 @@
-import {renderBeneficiarySections} from './beneficiaries.js?v=6.11.1-full';
+import {renderBeneficiarySections} from './beneficiaries.js?v=6.11.2-hotfix';
 import {mergeReferenceSchemes} from './schemes-reference.js?v=6.9.3';
 /** GramOS 2.8: Editable Government Schemes page, shared by demo and every village. */
 import {esc,loc,safeLink} from './utils.js?v=6.9.3';

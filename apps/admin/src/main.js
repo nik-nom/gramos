@@ -1,9 +1,9 @@
 import {applySectionTabs} from './section-visibility.js?v=1';
 import {attachDraftRecovery,attachVoiceTyping,attachCropControls} from './oneclick.js?v=1';
-import {mountVisual,embeddedEditor} from './visual-editor.js?v=6.11.1-full';
+import {mountVisual,embeddedEditor} from './visual-editor.js?v=6.11.2-hotfix';
 import {api,accessRole,getSession} from './data.js?v=6.11.0-oneclick';
-const renderPublic=async(...args)=>(await import('./public.js?v=6.11.1-full')).renderPublic(...args);
-import {renderAdmin,submitAdminForm,adminAction,imageUpload,documentUpload,excelUpload} from './admin.js?v=6.11.1-full';
+const renderPublic=async(...args)=>(await import('./public.js?v=6.11.2-hotfix')).renderPublic(...args);
+import {renderAdmin,submitAdminForm,adminAction,imageUpload,documentUpload,excelUpload} from './admin.js?v=6.11.2-hotfix';
 import {previewCSV} from './admin-experience.js?v=6.9.3';
 import {esc,notif} from './utils.js?v=6.9.3';
 

@@ -2,19 +2,19 @@ import {visibilityStyle,visibilityVillage} from './section-visibility.js?v=1';
 import {applyPublicMetadata} from './seo.js?v=6.9.3';
 import {renderContactPage} from './contact.js?v=6.9.3';
 import {renderNewsPage,renderNewsDetail} from './news.js?v=6.11.0-oneclick';
-import {renderGalleryPage} from './gallery.js?v=6.11.1-full';
-import {renderAboutPage} from './about.js?v=6.11.1-full';
-import {renderServicesPage} from './services.js?v=6.11.1-full';
+import {renderGalleryPage} from './gallery.js?v=6.11.2-hotfix';
+import {renderAboutPage} from './about.js?v=6.11.2-hotfix';
+import {renderServicesPage} from './services.js?v=6.11.2-hotfix';
 import {renderProjectsPage} from './projects.js?v=6.11.0-oneclick';
-import {renderSchemesPage,renderYojanaBeneficiariesPage} from './schemes.js?v=6.11.1-full';
-import {renderBeneficiariesPage} from './beneficiaries.js?v=6.11.1-full';
-import {renderNoticesPage} from './notices.js?v=6.11.1-full';
-import {renderShamvadiHomepage,homeHeader,homeFooter,homeBottomLogo,peopleCards} from './homepage.js?v=6.11.1-full';
+import {renderSchemesPage,renderYojanaBeneficiariesPage} from './schemes.js?v=6.11.2-hotfix';
+import {renderBeneficiariesPage} from './beneficiaries.js?v=6.11.2-hotfix';
+import {renderNoticesPage} from './notices.js?v=6.11.2-hotfix';
+import {renderShamvadiHomepage,homeHeader,homeFooter,homeBottomLogo,peopleCards} from './homepage.js?v=6.11.2-hotfix';
 // GramOS – Shamvadi-inspired blue Gram Panchayat public template.
 // Original code and styling; content and page sequence based on the public reference shamvadi.gpweb.in.
 import {esc,loc,icon,imageURL,safeLink,formatDate} from './utils.js?v=6.9.3';
 import {socialUrl} from './social.js?v=6.9.3';
-import {renderPageElements} from './page-elements.js?v=6.11.1-full';
+import {renderPageElements} from './page-elements.js?v=6.11.2-hotfix';
 import {villageBySlug,itemsFor,publishedItemsFor,configured,getSiteDraft,withVillageDraft,api,call} from './data.js?v=6.11.0-oneclick';
 import {getDemo} from './demo.js?v=6.9.3';
 

@@ -1,6 +1,6 @@
 import {specsFor,visibilityPages,validMode,sectionMode} from './section-visibility.js?v=1';
 import {factSlots,facilitySlots,photoRequired,photoTypes,ordered,movePosition,nextLabel} from './simple-sections.js?v=1';
-import {visualWorkspace} from './visual-editor.js?v=6.11.1-full';
+import {visualWorkspace} from './visual-editor.js?v=6.11.2-hotfix';
 import {requestDomain} from './domain-request.mjs?v=6.9.6';
 import {renderDNSRecords,parseDomainInput} from './domain-setup.mjs?v=6.10.4';
 import {parseGoogleVerification} from './google-setup.mjs?v=6.9.5';
@@ -18,8 +18,8 @@ import {officialSlots,slideSlots,gallerySlots,missingMediaSlots,realMediaURL,lea
 import {referenceLeaderCards} from './demo.js?v=6.9.3';
 import {SOCIAL_FIELDS,validateSocialSettings} from './social.js?v=6.9.3';
 import {platformLegalNotice} from './branding.js?v=6.9.3';
-import {PAGE_TARGETS,ELEMENT_TYPES} from './page-elements.js?v=6.11.1-full';
-import {newVillagePage,clientsPage,staffPage,createVillageWithClient,saveClientRecord,createStaffLogin,exportClients} from './client-admin.js?v=6.11.1-full';
+import {PAGE_TARGETS,ELEMENT_TYPES} from './page-elements.js?v=6.11.2-hotfix';
+import {newVillagePage,clientsPage,staffPage,createVillageWithClient,saveClientRecord,createStaffLogin,exportClients} from './client-admin.js?v=6.11.2-hotfix';
 import {recentAdminActivity,csvImportPage,downloadCSVTemplate,commitCSVImport} from './admin-experience.js?v=6.9.3';
 import {CSV_KINDS} from './admin-csv.mjs?v=6.9.3';
 
