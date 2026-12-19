@@ -7,9 +7,16 @@ const pages=[['home','मुख्यपृष्ठ'],['about','गावाब
 const settings=(p,part='')=>p+'?view=settings'+(part?'&part='+part:'');
 const content=(k,extra='')=>'content/'+k+(extra?'?'+extra:'');
 const pageRoute=p=>({leaders:'content/leaders',staff:'content/officials',facilities:'content/facilities',beneficiaries:'content/beneficiary_lists'}[p]||p);
+// Shared hit-testing helpers: one nearest editable target; native controls retain their behaviour.
+export const previewZoom=value=>{const scale=Number(value);return [0.6,0.75,0.9,1].includes(scale)?{scale,size:100/scale+'%'}:null;};
+export function previewTarget(element,targets){
+ if(!element?.closest||element.closest('button,input,select,textarea,summary,[role="tab"],.sv-menu,.sv-lang-picker,.sv-mobile,.sv-to-top'))return null;
+ const node=element.closest('[data-gx-visual-marked]');return node&&!node.closest('[hidden]')&&targets.has(node)?node:null;
+}
+export function previewSection(node,sections){for(let n=node;n;n=n.parentElement)if(sections.has(n))return sections.get(n);return null;}
 export function visualWorkspace(v,custom,restricted=false){
  const base='/admin/villages/'+encodeURIComponent(v.id), options=[...(restricted?pages.filter(([p])=>['home','leaders','staff','news','gallery'].includes(p)):pages),...(!restricted?custom.map(x=>['pages/'+x.slug,x.title_mr||x.title_en]):[])];
- return '<section class="gx-visual" data-base="'+esc(base)+'" data-slug="'+esc(v.slug)+'" data-restricted="'+restricted+'" data-custom="'+esc(JSON.stringify(Object.fromEntries(custom.map(x=>['pages/'+x.slug,x.id]))))+'"><header class="gx-visual-top"><a class="gx-visual-exit" data-visual-exit href="'+esc(restricted?'/admin':base+'/overview')+'">← संपादकातून बाहेर पडा / Exit editor</a><h1>वेबसाइट संपादित करा</h1><label>पान निवडा <select data-visual-page>'+options.map(([p,n])=>'<option value="'+esc(p)+'">'+esc(n)+'</option>').join('')+'</select></label><button type="button" data-visual-refresh>↻ पूर्वावलोकन</button><button type="button" data-one-tasks aria-expanded="false">अपूर्ण माहिती <span data-one-count></span></button>'+(!restricted?'<a href="'+esc(base)+'/placeholders">रिकामे फोटो</a><a href="'+esc(base)+'/main-settings">मुख्य सेटिंग्ज →</a>':'')+'</header><section class="gx-one-check" data-one-check hidden><div data-one-progress role="status">माहिती तपासत आहे…</div><div data-one-list></div></section><div class="gx-visual-body"><section class="gx-visual-preview"><div class="gx-visual-caption">वेबसाइट · निळे संपादन बटण दाबा</div><iframe title="Website preview" data-visual-preview></iframe></section><section class="gx-visual-panel"><div class="gx-visual-caption"><span data-visual-label>बदलण्यासाठी विभाग निवडा</span><button type="button" data-visual-back>पानाचे पर्याय</button></div><div class="gx-visual-quick" data-visual-quick></div><iframe title="Section editor" data-visual-edit></iframe></section></div><p class="gx-visual-note">जतन केलेले बदल पूर्वावलोकनात दिसतात. मसुदे प्रकाशित होईपर्यंत नागरिकांना दिसणार नाहीत.</p></section>';
+ return '<section class="gx-visual" data-base="'+esc(base)+'" data-slug="'+esc(v.slug)+'" data-restricted="'+restricted+'" data-custom="'+esc(JSON.stringify(Object.fromEntries(custom.map(x=>['pages/'+x.slug,x.id]))))+'"><header class="gx-visual-top"><a class="gx-visual-exit" data-visual-exit href="'+esc(restricted?'/admin':base+'/overview')+'">← बाहेर पडा</a><h1>वेबसाइट संपादित करा</h1><label>पान निवडा <select data-visual-page>'+options.map(([p,n])=>'<option value="'+esc(p)+'">'+esc(n)+'</option>').join('')+'</select></label><button type="button" data-visual-refresh>↻ पूर्वावलोकन</button><button type="button" data-one-tasks aria-expanded="false">अपूर्ण माहिती <span data-one-count></span></button>'+(!restricted?'<a href="'+esc(base)+'/placeholders">रिकामे फोटो</a><a href="'+esc(base)+'/main-settings">मुख्य सेटिंग्ज →</a>':'')+'</header><section class="gx-one-check" data-one-check hidden><div data-one-progress role="status">माहिती तपासत आहे…</div><div data-one-list></div></section><div class="gx-visual-body"><section class="gx-visual-preview"><div class="gx-visual-caption gx-preview-tools"><strong>वेबसाइट पूर्वावलोकन</strong><label class="gx-preview-zoom">आकार <select data-visual-zoom aria-label="पूर्वावलोकनाचा आकार"><option value="0.6">60%</option><option value="0.75" selected>75%</option><option value="0.9">90%</option><option value="1">100%</option></select></label><button type="button" data-visual-mode aria-label="पूर्वावलोकन संपादन मोड" aria-pressed="true">✎ संपादन चालू</button></div><div class="gx-preview-selection"><span data-visual-selection role="status">बदलण्यासाठी फोटो किंवा मजकुरावर दाबा</span>'+(!restricted?'<button type="button" data-visual-visibility disabled>दाखवा / लपवा</button>':'')+'</div><div class="gx-preview-viewport" data-visual-viewport><iframe title="Website preview" data-visual-preview></iframe></div></section><section class="gx-visual-panel"><div class="gx-visual-caption"><span data-visual-label>बदलण्यासाठी विभाग निवडा</span><button type="button" data-visual-back>पानाचे पर्याय</button></div><div class="gx-visual-quick" data-visual-quick></div><iframe title="Section editor" data-visual-edit></iframe></section></div><p class="gx-visual-note">जतन केलेले बदल पूर्वावलोकनात दिसतात. मसुदे प्रकाशित होईपर्यंत नागरिकांना दिसणार नाहीत.</p></section>';
 }
 export function mountVisual(root){
  const host=root.querySelector('.gx-visual');if(!host)return;
@@ -18,6 +25,17 @@ export function mountVisual(root){
  const preview=host.querySelector('[data-visual-preview]'),editor=host.querySelector('[data-visual-edit]'),select=host.querySelector('[data-visual-page]'),quick=host.querySelector('[data-visual-quick]'),label=host.querySelector('[data-visual-label]');
  const allowed=path=>isAllowedEditorPath(path,limited);
  let page=limited?'leaders':'home',dirty=false;select.value=page;
+ const viewport=host.querySelector('[data-visual-viewport]'),zoom=host.querySelector('[data-visual-zoom]'),mode=host.querySelector('[data-visual-mode]'),selection=host.querySelector('[data-visual-selection]'),visibilityButton=host.querySelector('[data-visual-visibility]');
+ const targets=new WeakMap(),sectionTargets=new WeakMap();
+ let editing=true,activeNode=null,hoverNode=null,activeSection=null;
+ const help='बदलण्यासाठी फोटो किंवा मजकुरावर दाबा';
+ const clearHover=()=>{hoverNode?.classList.remove('gx-preview-hover');hoverNode=null;};
+ const clearSelection=()=>{activeNode?.classList.remove('gx-preview-selected');activeNode=null;activeSection=null;selection.textContent=editing?help:'फक्त पाहा · मेनू व दुवे वापरा';if(visibilityButton)visibilityButton.disabled=true;clearHover();};
+ const setZoom=()=>{const z=previewZoom(zoom.value);if(!z)return;viewport.style.setProperty('--preview-scale',String(z.scale));viewport.style.setProperty('--preview-size',z.size);};
+ if(matchMedia('(max-width: 820px)').matches)zoom.value='1';
+ zoom.onchange=setZoom;setZoom();
+ mode.onclick=()=>{editing=!editing;mode.textContent=editing?'✎ संपादन चालू':'फक्त पाहा';mode.setAttribute('aria-pressed',String(editing));try{preview.contentDocument?.documentElement.classList.toggle('gx-preview-editing',editing);}catch{}clearSelection();};
+ if(visibilityButton)visibilityButton.onclick=()=>{if(activeSection)open('visibility?page='+encodeURIComponent(activeSection.page)+'&section='+encodeURIComponent(activeSection.spec.id),activeSection.spec.label);};
  const mayLeave=()=>!dirty||confirm('जतन न केलेले बदल सोडायचे? / Leave unsaved changes?');
  host.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(a&&host.contains(a)&&!mayLeave()){e.preventDefault();e.stopPropagation();}},true);
  const open=(path,name)=>{if(!allowed(path))return false;if(dirty&&!confirm('जतन न केलेले बदल सोडायचे? फोटो पुन्हा निवडावे लागू शकतात.'))return false;dirty=false;label.textContent=name;editor.src=base+'/'+path;if(matchMedia('(max-width: 820px)').matches)host.querySelector('.gx-visual-panel').scrollIntoView({block:'start',behavior:'auto'});return true;};
@@ -40,7 +58,7 @@ export function mountVisual(root){
  let restoreScroll=0;
  const refresh=(keepPosition=false)=>{let path='/v/'+encodeURIComponent(slug)+(page==='home'?'':'/'+page)+'?preview=1&visual=1';
   try{restoreScroll=keepPosition===true?preview.contentWindow.scrollY:0;if(keepPosition){const u=new URL(preview.contentWindow.location.href);if(u.origin===location.origin&&u.pathname.startsWith('/v/'+encodeURIComponent(slug))){u.searchParams.set('preview','1');u.searchParams.set('visual','1');path=u.pathname+u.search+u.hash;}}}catch{restoreScroll=0;}preview.src=path;};
- const choose=()=>{if(dirty&&!confirm('जतन न केलेले बदल सोडायचे?')){select.value=page;return;}dirty=false;page=select.value;controls();refresh();const path=routeFor(page);if(allowed(path))open(path,'पानाचे पर्याय');else {editor.removeAttribute('src');label.textContent='बदलण्यासाठी विभाग निवडा';}};
+ const choose=()=>{if(dirty&&!confirm('जतन न केलेले बदल सोडायचे?')){select.value=page;return;}dirty=false;clearSelection();page=select.value;controls();refresh();const path=routeFor(page);if(allowed(path))open(path,'पानाचे पर्याय');else {editor.removeAttribute('src');label.textContent='बदलण्यासाठी विभाग निवडा';}};
  select.onchange=choose;host.querySelector('[data-visual-refresh]').onclick=()=>{refresh(true);loadTasks();};host.querySelector('[data-visual-back]').onclick=()=>{const path=routeFor(page);if(allowed(path))open(path,'पानाचे पर्याय');};
  function decorate(){
   let doc;try{doc=preview.contentDocument;if(!doc||doc.location.origin!==location.origin)return;}catch{return;}
@@ -48,14 +66,30 @@ export function mountVisual(root){
   if(restoreScroll){doc.defaultView.scrollTo(0,restoreScroll);restoreScroll=0;}
   const parts=doc.location.pathname.split('/').filter(Boolean);
   const actual=parts[2]==='pages'&&parts[3]?'pages/'+decodeURIComponent(parts[3]):parts[2]||'home';
-  if(actual!==page&&Array.from(select.options).some(o=>o.value===actual)){page=actual;select.value=actual;controls();const path=routeFor(page);if(allowed(path))open(path,'पानाचे पर्याय');else editor.removeAttribute('src');}
-  if(!doc.getElementById('gx-visual-style')){doc.addEventListener('submit',e=>{e.preventDefault();e.stopImmediatePropagation();},true);
-   doc.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||a.target==='_blank'||e.defaultPrevented)return;const u=new URL(a.href,doc.location.href);const prefix='/v/'+encodeURIComponent(slug);if(u.origin!==doc.location.origin||!(u.pathname===prefix||u.pathname.startsWith(prefix+'/')))return;
+  if(actual!==page&&Array.from(select.options).some(o=>o.value===actual)){clearSelection();page=actual;select.value=actual;controls();const path=routeFor(page);if(allowed(path))open(path,'पानाचे पर्याय');else editor.removeAttribute('src');}
+  if(activeNode&&(!activeNode.isConnected||activeNode.closest('[hidden]')))clearSelection();
+  doc.documentElement.classList.toggle('gx-preview-editing',editing);
+  if(!doc.getElementById('gx-visual-style')){
+   const s=doc.createElement('style');s.id='gx-visual-style';s.textContent='.gx-preview-editing [data-gx-visual-marked]{cursor:pointer!important}.gx-preview-editing .gx-preview-hover{outline:2px dashed #2978d6!important;outline-offset:-2px!important}.gx-preview-editing .gx-preview-selected{outline:3px solid #1256bf!important;outline-offset:-3px!important}.gx-preview-editing [data-gx-visual-marked]:focus-visible{outline:3px solid #1256bf!important;outline-offset:-3px!important}';doc.head.append(s);
+   const findTarget=element=>previewTarget(element,targets);
+   const highlight=node=>{if(node===hoverNode)return;clearHover();if(editing&&node){hoverNode=node;node.classList.add('gx-preview-hover');}};
+   const activate=node=>{const target=targets.get(node);if(!target)return;if(activeNode===node&&editor.getAttribute('src')===base+'/'+target.path)return;if(!open(target.path,target.name))return;clearSelection();activeNode=node;node.classList.add('gx-preview-selected');activeSection=previewSection(node,sectionTargets);selection.textContent='निवडले: '+target.name;if(visibilityButton)visibilityButton.disabled=!activeSection;};
+   doc.addEventListener('pointermove',e=>highlight(editing?findTarget(e.target):null),{passive:true});
+   doc.addEventListener('pointerleave',clearHover);
+   doc.addEventListener('focusin',e=>highlight(editing?findTarget(e.target):null));
+   doc.addEventListener('keydown',e=>{if(!editing||!['Enter',' '].includes(e.key)||e.target.tagName==='A')return;const node=findTarget(e.target);if(node===e.target){e.preventDefault();e.stopImmediatePropagation();activate(node);}},true);
+   doc.addEventListener('submit',e=>{e.preventDefault();e.stopImmediatePropagation();},true);
+   doc.addEventListener('click',e=>{
+    const node=editing?findTarget(e.target):null;
+    if(node){e.preventDefault();e.stopImmediatePropagation();activate(node);return;}
+    const a=e.target.closest('a[href]');if(!a||a.target==='_blank'||e.defaultPrevented)return;const u=new URL(a.href,doc.location.href);const prefix='/v/'+encodeURIComponent(slug);if(u.origin!==doc.location.origin||!(u.pathname===prefix||u.pathname.startsWith(prefix+'/')))return;
     if(!mayLeave()){e.preventDefault();e.stopImmediatePropagation();return;}dirty=false;u.searchParams.set('preview','1');u.searchParams.set('visual','1');a.href=u.pathname+u.search+u.hash;
-   },true);const s=doc.createElement('style');s.id='gx-visual-style';s.textContent='.gx-visual-marker{display:block!important;background:#1256BF!important;color:white!important;border:2px solid white!important;border-radius:6px!important;padding:9px 12px!important;font:700 15px system-ui!important;position:absolute!important;top:6px!important;right:6px!important;z-index:15!important;margin:0!important;cursor:pointer!important}';doc.head.append(s);}
-  const mark=(node,name,path)=>{if(!allowed(path)||node.dataset.gxVisualMarked)return;node.dataset.gxVisualMarked='1';const b=doc.createElement('button');b.type='button';b.className='gx-visual-marker';b.textContent='✎ '+name;b.onclick=e=>{e.preventDefault();e.stopPropagation();open(path,name);};if(doc.defaultView.getComputedStyle(node).position==='static')node.style.position='relative';if(node.tagName==='LI'){b.style.setProperty('position','static','important');node.append(b);}else if(node.tagName==='TR'){const cell=node.cells[0];if(cell){cell.style.position='relative';b.style.setProperty('position','static','important');cell.append(b);}}else if(node.tagName==='A'){const parent=node.parentElement;if(doc.defaultView.getComputedStyle(parent).position==='static')parent.style.position='relative';node.before(b);const place=()=>{b.style.left=(node.offsetLeft+4)+'px';b.style.top=(node.offsetTop+4)+'px';b.style.right='auto';};place();doc.defaultView.addEventListener('resize',place);}else node.prepend(b);};
+   },true);
+  }
+  // Register targets without injecting any controls into the site's layout.
+  const mark=(node,name,path)=>{if(!allowed(path)||targets.has(node))return;targets.set(node,{name,path});node.dataset.gxVisualMarked='1';node.dataset.gxEditName=name;if(!node.matches('a,button,input,select,textarea,[tabindex]'))node.tabIndex=0;};
   const galleryTypes=['meetings','campaigns','development','cultural','press','videos'];
-  // Record-level buttons take priority; section definitions below are authoritative.
+  // Record-level targets take priority; section definitions below are authoritative.
   doc.querySelectorAll('.sv-header').forEach(n=>mark(n,'लोगो व मेनू','branding'));
   doc.querySelectorAll('.sv-n-tabpanel:not([hidden]) .sv-n-section').forEach(n=>{const key=n.dataset.noticeType;mark(n,n.querySelector('h2')?.textContent||'सूचना',content('notices',key&&key!=='all'?'category='+key:''));});
   doc.querySelectorAll('.sv-gallery-group').forEach((n,i)=>{const type=n.dataset.galleryType||galleryTypes[i%6];mark(n,n.querySelector('h2')?.textContent||'फोटो',type==='videos'?content('videos'):content('gallery','category='+type));});
@@ -71,17 +105,13 @@ export function mountVisual(root){
    if(n.closest('[hidden]'))return;
    const {recordKind:k,recordId:id,recordSlug:slot}=n.dataset;if(!k||!id&&!slot){if(['news','projects'].includes(k))mark(n,k==='news'?'बातमी लिहा':'प्रकल्पाची माहिती भरा',content(k,'new=1'));return;}
    const template=id?.startsWith('template-');const path=['about_facts','about_facilities','metrics','facilities'].includes(k)&&slot?content(k,'focus='+encodeURIComponent(slot)):template&&slot?content(k,'template='+encodeURIComponent(slot)):id?content(k,'edit='+encodeURIComponent(id)):content(k);
-   mark(n,'ही नोंद बदला',path);
+   mark(n,({gallery:'फोटो बदला',banners:'स्लाइड फोटो',news:'बातमी',projects:'प्रकल्प',leaders:'मंत्री नाव / फोटो',officials:'पदाधिकारी नाव / फोटो'}[k]||'ही नोंद बदला'),path);
   });
   doc.querySelectorAll('[data-visual-value-slot]').forEach(n=>{if(n.dataset.visualValueSlot&&!n.dataset.recordId)mark(n,'संख्या बदला',content('about_facilities','focus='+encodeURIComponent(n.dataset.visualValueSlot)));});
   const hidden=new Set((doc.querySelector('[data-gramos-visibility-edit]')?.dataset.gramosVisibilityEdit||'').split(' '));
   for(const spec of specsFor(actual))doc.querySelectorAll(spec.selector).forEach(n=>{
    if(n.closest('[hidden]'))return;mark(n,spec.label,spec.key==='body'&&custom[actual]?routeFor(actual):spec.path);
-   if(limited||n.dataset.gxVisibilityMarked)return;n.dataset.gxVisibilityMarked='1';
-   const button=doc.createElement('button');button.type='button';button.className='gx-visual-marker gx-visual-visibility';button.textContent=hidden.has(spec.key)?'लपवले आहे · दाखवा':'दाखवा / लपवा';
-   button.style.setProperty('top','46px','important');button.onclick=e=>{e.preventDefault();e.stopPropagation();open('visibility?page='+encodeURIComponent(actual)+'&section='+encodeURIComponent(spec.id),spec.label);};
-   if(doc.defaultView.getComputedStyle(n).position==='static')n.style.position='relative';
-   if(n.tagName==='A'){n.after(button);button.style.setProperty('position','relative','important');button.style.setProperty('top','0','important');}else n.prepend(button);
+   if(!limited&&!sectionTargets.has(n))sectionTargets.set(n,{page:actual,spec});
   });
   for(const spec of specsFor(actual)){
    const row=[...quick.querySelectorAll('[data-spec-id]')].find(r=>r.dataset.specId===spec.id);if(!row)continue;
@@ -90,9 +120,9 @@ export function mountVisual(root){
    state.textContent=hidden.has(spec.key)?'सार्वजनिक पानावर लपवले आहे':visible?'पूर्वावलोकनात आहे':nodes.length?'दुसऱ्या टॅबमध्ये आहे':'या पानावर सध्या नाही';
    row.dataset.specStatus=hidden.has(spec.key)?'hidden':visible?'present':nodes.length?'tab':'absent';
   }
-  const main=doc.querySelector('main');if(main&&page!=='home'&&!main.querySelector('.gx-visual-marker'))mark(main,'या पानातील माहिती',routeFor(page));
+  const main=doc.querySelector('main');if(main&&page!=='home'&&!main.querySelector('[data-gx-visual-marked]'))mark(main,'या पानातील माहिती',routeFor(page));
  }
- let observer;preview.addEventListener('load',()=>{observer?.disconnect();try{const doc=preview.contentDocument;if(!doc?.body)return;observer=new MutationObserver(decorate);observer.observe(doc.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});decorate();}catch{}});
+ let observer;preview.addEventListener('load',()=>{observer?.disconnect();clearSelection();try{const doc=preview.contentDocument;if(!doc?.body)return;observer=new MutationObserver(decorate);observer.observe(doc.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});decorate();}catch{}});
  // The embedded editor is the original authenticated admin. Only its own saved-state events refresh this preview.
  const listener=e=>{if(!host.isConnected){window.removeEventListener('message',listener);return;}if(e.origin===location.origin&&e.source===editor.contentWindow&&e.data==='gramos-visual-saved'){dirty=false;refresh(true);loadTasks();}};
  window.addEventListener('message',listener);
