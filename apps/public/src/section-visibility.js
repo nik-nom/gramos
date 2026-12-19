@@ -54,15 +54,20 @@ export function hasSectionContent(v,items,spec,page){
  });
 }
 export function sectionHidden(v,items,spec,page){const m=sectionMode(v,spec.id);return m==='hide'||m==='filled'&&!hasSectionContent(v,items,spec,page);}
+// Photos are opt-in on real sites. Section visibility is independent of photo visibility.
+export const emptyMediaKeys=['banners','home_gallery','leaders','officials','news','projects','gallery_meetings','gallery_campaigns','gallery_development','gallery_cultural','gallery_press','gallery_videos','extra_images'];
+export function placeholderEnabled(v,key){
+ return v._visualEditing===true || (v.id==='demo'?v.site_settings?.empty_media?.[key]!==false:v.site_settings?.empty_media?.[key]===true);
+}
 export function visibilityVillage(v,page,editing=false){
- const ss=v.site_settings||{}, empty={...ss.empty_media};
- const map=page==='home'?{banner:'banners',gallery:'home_gallery',leaders:'leaders',officials:'officials',news:'news',projects:'projects'}:page==='gallery'?Object.fromEntries(gallery.map(([k])=>[k,'gallery_'+k])):page==='news'?{list:'news'}:page==='projects'?Object.fromEntries(project.map(([k])=>[k,'projects'])):page==='about'?{officials:'officials',staff:'officials'}:page==='staff'?{people:'officials'}:page==='leaders'?{people:'leaders'}:{};
- // Existing individual-photo settings remain intact. Always-show or editing can restore blank slots.
- for(const [key,media] of Object.entries(map)){
-  const explicit=ss.section_visibility?.[page+':'+key];
-  if(editing||explicit==='show')empty[media]=true;
- }
+ const ss=v.site_settings||{};
+ const empty={...ss.empty_media,...Object.fromEntries(emptyMediaKeys.map(k=>[k,placeholderEnabled({...v,_visualEditing:editing},k)]))};
  return {...v,_visualEditing:editing,site_settings:{...ss,empty_media:empty}};
+}
+// Do not present previously saved template paths as genuine uploaded photos.
+export function cleanPlaceholderRecords(v,items,editing=false){
+ if(editing||v.id==='demo')return items;
+ return items.map(x=>x.image_url&&!realPhoto(x.image_url)?{...x,image_url:''}:x);
 }
 export function visibilityStyle(v,items,page,preview=false){
  const specs=specsFor(page).filter(x=>sectionHidden(v,items,x,page));

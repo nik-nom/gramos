@@ -2042,3 +2042,9 @@ body{background:#f5f8fc;color:#243a50;font-family:'Mukta','Noto Sans Devanagari'
 .gx-visual-top .gx-visual-exit:focus-visible{outline:3px solid #378af0;outline-offset:3px}
 .gx-visual-quick .gx-visibility-row [data-spec-state]{display:block;flex-basis:100%;color:#52667c;font-size:13px;padding:2px 5px}
 .gx-visual-quick .gx-visibility-row[data-spec-status="absent"] [data-spec-state],.gx-visual-quick .gx-visibility-row[data-spec-status="hidden"] [data-spec-state]{color:#88510c}
+
+/* Text-only cards: no artificial photo-height or hanging date overlay. */
+.sv-site .sv-profile:not(:has(img)),.sv-site .sv-a-person:not(:has(img)){min-height:0}
+.sv-site .sv-news-detail-image:not(:has(img)){padding-top:12px}
+.sv-site .sv-news-detail-image:not(:has(img)) .sv-news-date-ribbon{position:static;display:inline-block}
+.sv-site :is(.sv-news-cards,.sv-project-grid,.sv-news-main-grid)>.sv-empty,.sv-site .sv-news-main-grid>.sv-news-empty{grid-column:1/-1}

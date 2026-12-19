@@ -1,6 +1,6 @@
-import {specsFor,visibilityPages,validMode,sectionMode} from './section-visibility.js?v=6.11.3-audit';
-import {factSlots,facilitySlots,photoRequired,photoTypes,ordered,movePosition,nextLabel} from './simple-sections.js?v=6.11.3-audit';
-import {visualWorkspace} from './visual-editor.js?v=6.11.3-audit';
+import {specsFor,visibilityPages,validMode,sectionMode,placeholderEnabled} from './section-visibility.js?v=6.11.4-clean-media';
+import {factSlots,facilitySlots,photoRequired,photoTypes,ordered,movePosition,nextLabel} from './simple-sections.js?v=6.11.4-clean-media';
+import {visualWorkspace} from './visual-editor.js?v=6.11.4-clean-media';
 import {requestDomain} from './domain-request.mjs?v=6.9.6';
 import {renderDNSRecords,parseDomainInput} from './domain-setup.mjs?v=6.10.4';
 import {parseGoogleVerification} from './google-setup.mjs?v=6.9.5';
@@ -18,8 +18,8 @@ import {officialSlots,slideSlots,gallerySlots,missingMediaSlots,realMediaURL,lea
 import {referenceLeaderCards} from './demo.js?v=6.9.3';
 import {SOCIAL_FIELDS,validateSocialSettings} from './social.js?v=6.9.3';
 import {platformLegalNotice} from './branding.js?v=6.9.3';
-import {PAGE_TARGETS,ELEMENT_TYPES,validPageTarget} from './page-elements.js?v=6.11.3-audit';
-import {newVillagePage,clientsPage,staffPage,createVillageWithClient,saveClientRecord,createStaffLogin,exportClients} from './client-admin.js?v=6.11.3-audit';
+import {PAGE_TARGETS,ELEMENT_TYPES,validPageTarget} from './page-elements.js?v=6.11.4-clean-media';
+import {newVillagePage,clientsPage,staffPage,createVillageWithClient,saveClientRecord,createStaffLogin,exportClients} from './client-admin.js?v=6.11.4-clean-media';
 import {recentAdminActivity,csvImportPage,downloadCSVTemplate,commitCSVImport} from './admin-experience.js?v=6.9.3';
 import {CSV_KINDS} from './admin-csv.mjs?v=6.9.3';
 
@@ -823,7 +823,7 @@ export async function submitAdminForm(form,route,role,navigate,rerender){
  if(form.id==='placeholderSettingsForm'){
    if(form.dataset.id!==route[2]||(!role.admin&&!role.editorIds?.includes(route[2])))throw Error('Access denied');
    if(!asDraft&&!confirm('Publish visibility and any other saved website settings drafts?'))return;
-   const modes=Object.fromEntries(emptyMediaOptions.map(([k])=>[k,fd.has(k)]));
+   const modes=Object.fromEntries(emptyMediaOptions.map(([k])=>[k,!fd.has('hide_all')&&fd.has(k)]));
    await saveSiteDraft(route[2],{site_settings:{empty_media:modes}});
    if(!asDraft)await publishSiteDraft(route[2]);
    notif(asDraft?'Draft saved':'Visibility saved and published');rerender();return;
@@ -1318,18 +1318,17 @@ export async function excelUpload(input){
 
 const emptyMediaOptions=[
  ['banners','मुख्य बॅनर'],['home_gallery','मुख्यपृष्ठ गॅलरी'],['leaders','मंत्री'],['officials','पदाधिकारी'],['news','बातम्या'],['projects','विकासकामे'],
- ['gallery_meetings','सभा'],['gallery_campaigns','अभियान उपक्रम'],['gallery_development','विकासकामे / योजना'],['gallery_cultural','सामाजिक व सांस्कृतिक कार्यक्रम'],['gallery_press','पेपर कात्रणे'],['gallery_videos','व्हिडिओ गॅलरी']
+ ['gallery_meetings','सभा'],['gallery_campaigns','अभियान उपक्रम'],['gallery_development','विकासकामे / योजना'],['gallery_cultural','सामाजिक व सांस्कृतिक कार्यक्रम'],['gallery_press','पेपर कात्रणे'],['gallery_videos','व्हिडिओ गॅलरी'],['extra_images','अधिक घटकांचे फोटो']
 ];
 function visibilityEditor(v){
  const params=new URLSearchParams(location.search),requested=params.get('page')||'home',page=visibilityPages.includes(requested)||/^pages\/[a-z0-9-]+$/.test(requested)?requested:'home';
  const specs=specsFor(page),focus=params.get('section'),base='/admin/villages/'+esc(v.id)+'/visibility';
  const pages=visibilityPages.map(p=>[p,pageNames[p]?.[0]||({leaders:'मंत्री',staff:'पदाधिकारी',facilities:'सुविधा',beneficiaries:'लाभार्थी',pages:'इतर पाने'}[p]||p)]);
  if(page.startsWith('pages/'))pages.push([page,page.slice(6)]);
- return `<div class="gx-simple-section"><h1>वेबसाइटवर काय दिसावे?</h1><p>माहिती न हटवता विभाग दाखवा किंवा लपवा. प्रकाशित केल्यावर इतर वेबसाइट मसुदेही प्रकाशित होतील.</p><nav class="gx-visibility-nav">${pages.map(([key,name])=>`<a class="button-lite" href="${base}?page=${encodeURIComponent(key)}" ${key===page?'aria-current="page"':''}>${esc(name)}</a>`).join('')}</nav><div class="gx-visibility-list">${specs.filter(x=>!focus||x.id===focus).map(x=>`<form id="sectionVisibilityForm-${esc(x.key)}" data-form="sectionVisibilityForm" data-id="${esc(v.id)}" class="admin-panel"><h2>${esc(x.label)}</h2><input type="hidden" name="page" value="${esc(page)}"><input type="hidden" name="section" value="${esc(x.id)}"><label class="field">दाखवण्याचा पर्याय<select name="mode">${[['show','नेहमी दाखवा'],['filled','माहिती असेल तरच दाखवा'],['hide','पूर्ण विभाग लपवा']].map(([key,label])=>`<option value="${key}" ${sectionMode(v,x.id)===key?'selected':''}>${label}</option>`).join('')}</select></label><div class="gx-visibility-actions"><button type="submit" data-save-mode="publish" class="btn btn-dark">जतन करा व दाखवा</button><button type="submit" data-save-mode="draft" class="button-lite">मसुदा जतन करा</button></div></form>`).join('')}</div></div>`;
+ return `<div class="gx-simple-section"><h1>वेबसाइटवर काय दिसावे?</h1><p>माहिती न हटवता विभाग दाखवा किंवा लपवा. रिकामे फोटो स्वतंत्रपणे नियंत्रित करा. प्रकाशित केल्यावर इतर वेबसाइट मसुदेही प्रकाशित होतील.</p><nav class="gx-visibility-nav">${pages.map(([key,name])=>`<a class="button-lite" href="${base}?page=${encodeURIComponent(key)}" ${key===page?'aria-current="page"':''}>${esc(name)}</a>`).join('')}</nav><div class="gx-visibility-list">${specs.filter(x=>!focus||x.id===focus).map(x=>`<form id="sectionVisibilityForm-${esc(x.key)}" data-form="sectionVisibilityForm" data-id="${esc(v.id)}" class="admin-panel"><h2>${esc(x.label)}</h2><input type="hidden" name="page" value="${esc(page)}"><input type="hidden" name="section" value="${esc(x.id)}"><label class="field">दाखवण्याचा पर्याय<select name="mode">${[['show','नेहमी दाखवा'],['filled','माहिती असेल तरच दाखवा'],['hide','पूर्ण विभाग लपवा']].map(([key,label])=>`<option value="${key}" ${sectionMode(v,x.id)===key?'selected':''}>${label}</option>`).join('')}</select></label><div class="gx-visibility-actions"><button type="submit" data-save-mode="publish" class="btn btn-dark">जतन करा व दाखवा</button><button type="submit" data-save-mode="draft" class="button-lite">मसुदा जतन करा</button></div></form>`).join('')}</div></div>`;
 }
 function placeholderSettings(v,lang){
- const state=v.site_settings?.empty_media||{};
- return `<div class="admin-page-top"><h1>रिकामे फोटो दाखवायचे?</h1></div><section class="admin-panel"><p>निवड केल्यास रिकाम्या जागा व नमुना फोटो दिसतील. निवड काढल्यास फक्त खरे फोटो दिसतील. कोणतीही नोंद हटवली जाणार नाही.</p><form id="placeholderSettingsForm" data-id="${esc(v.id)}">${emptyMediaOptions.map(([key,name])=>`<label class="field"><span>${esc(name)}</span><span><input type="checkbox" name="${key}" ${state[key]===false?'':'checked'}> रिकाम्या फोटोची जागा दाखवा</span></label>`).join('')}<p>प्रकाशित केल्यास इतर जतन केलेले साइटचे मसुदेही प्रकाशित होतील.</p><button class="button-lite" type="submit" data-save-mode="draft">मसुदा जतन करा</button> <button class="btn btn-dark" type="submit" data-save-mode="publish">जतन करा व प्रकाशित करा</button></form></section>`;
+ return `<div class="admin-page-top"><h1>रिकामे फोटो दाखवायचे?</h1></div><section class="admin-panel"><p>सार्वजनिक वेबसाइटवर रिकामे फोटो सामान्यतः लपवले जातात. ज्या विभागात रिकाम्या जागा हव्यात तोच निवडा. संपादन करताना सर्व रिकाम्या जागा दिसतील. खरे फोटो व मजकूर हटवले जाणार नाहीत.</p><form id="placeholderSettingsForm" data-id="${esc(v.id)}"><label class="field"><span><input type="checkbox" name="hide_all"> सर्व रिकामे फोटो लपवा (खालील निवडींकडे दुर्लक्ष करा)</span></label>${emptyMediaOptions.map(([key,name])=>`<label class="field"><span>${esc(name)}</span><span><input type="checkbox" name="${key}" ${placeholderEnabled(v,key)?'checked':''}> रिकाम्या फोटोची जागा दाखवा</span></label>`).join('')}<p>प्रकाशित केल्यास इतर जतन केलेले साइटचे मसुदेही प्रकाशित होतील.</p><button class="button-lite" type="submit" data-save-mode="draft">मसुदा जतन करा</button> <button class="btn btn-dark" type="submit" data-save-mode="publish">जतन करा व प्रकाशित करा</button></form></section>`;
 }
 function limitedPeople(v,rows,kind,lang){
  const specs=leadershipPositions.filter(p=>p.kind===kind);

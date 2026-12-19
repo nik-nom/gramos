@@ -1924,3 +1924,9 @@ body{background:#f5f8fc;color:#243a50;font-family:'Mukta','Noto Sans Devanagari'
 .sv-site .sv-profile-photo,.sv-site .sv-a-person img{width:132px;height:170px;border-radius:18px;object-fit:cover;object-position:center top}
 .sv-site .sv-profile-officials .sv66-profile-placeholder small,.sv-site .sv-a-person-placeholder .sv-a-role{background:#2860e8;color:white;border-radius:30px}
 @media(max-width:650px){.sv-site .sv-profile,.sv-site .sv-a-person{min-height:230px;padding:12px 8px}.sv-site .sv-profile-photo,.sv-site .sv-a-person img{height:125px;width:100px}.sv-services-page .sv-l-download{min-height:130px}}
+
+/* Text-only cards: no artificial photo-height or hanging date overlay. */
+.sv-site .sv-profile:not(:has(img)),.sv-site .sv-a-person:not(:has(img)){min-height:0}
+.sv-site .sv-news-detail-image:not(:has(img)){padding-top:12px}
+.sv-site .sv-news-detail-image:not(:has(img)) .sv-news-date-ribbon{position:static;display:inline-block}
+.sv-site :is(.sv-news-cards,.sv-project-grid,.sv-news-main-grid)>.sv-empty,.sv-site .sv-news-main-grid>.sv-news-empty{grid-column:1/-1}

@@ -1,6 +1,6 @@
-import {applySectionTabs} from './section-visibility.js?v=6.11.3-audit';
+import {applySectionTabs} from './section-visibility.js?v=6.11.4-clean-media';
 import {browserRoute,cleanPath} from './domain-routing-v694.mjs';
-import {renderPublic} from './public.js?v=6.11.3-audit';
+import {renderPublic} from './public.js?v=6.11.4-clean-media';
 // Public deployment: the administrator bundle is excluded.
 const renderAdmin=async()=>'<main><h1>Not found</h1></main>';
 const submitAdminForm=async()=>false;

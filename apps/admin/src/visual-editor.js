@@ -1,4 +1,4 @@
-import {specsFor} from './section-visibility.js?v=6.11.3-audit';
+import {specsFor} from './section-visibility.js?v=6.11.4-clean-media';
 import {api,villageById,getSiteDraft,withVillageDraft} from './data.js?v=6.11.0-oneclick';
 import {loadChecklistRows} from './admin-checklist.js?v=2';
 import {quickChecklist,pageForPath,isAllowedEditorPath,userContentKinds} from './oneclick.js?v=1';

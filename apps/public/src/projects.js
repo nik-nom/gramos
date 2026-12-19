@@ -30,8 +30,8 @@ function card(v,x,l){
   <div class="sv-p-card-body"><ul>${rows.map(([label,value])=>`<li><span class="sv-p-label">${esc(label)}:</span> ${esc(String(value))}</li>`).join('')}</ul></div></article>`;
 }
 function section(v,items,id,l){
- const filtered=sorted(items).filter(x=>validStatus(x)===id);
- if(v.site_settings?.empty_media?.projects===false&&!filtered.length)return '';
+ const filtered=sorted(items).filter(x=>validStatus(x)===(id==='other'?'unclassified':id));
+ if(v.site_settings?.empty_media?.projects===false&&!filtered.length)return `<section class="sv-p-section sv-p-${id}"><h2>${esc(heading(v,id,l))}</h2>${empty(v,id,l)}</section>`;
  return `<section class="sv-p-section sv-p-${id}"><h2>${esc(heading(v,id,l))}</h2>${filtered.length?`<div class="sv-p-grid">${filtered.map(x=>card(v,x,l)).join('')}</div>`:`<div class="sv-p-grid">${Array.from({length:3},()=>`<article class="sv-p-card"><div class="sv-p-image"><img src="/assets/placeholders/photo.svg" alt=""></div>${empty(v,id,l)}</article>`).join('')}</div>`}</section>`;
 }
 export function renderProjectsPage(v,items,l){

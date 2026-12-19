@@ -39,7 +39,7 @@ assert(vis.sectionHidden(fill,[{...rows[0],status:'draft'}],meeting,'gallery'));
 assert(vis.sectionHidden(fill,[{...rows[0],image_url:'/assets/placeholders/photo.svg'}],meeting,'gallery'));
 assert(vis.sectionHidden(fill,[{...rows[0],deleted_at:'now'}],meeting,'gallery'));
 const old={...v,site_settings:{empty_media:{gallery_meetings:false},section_visibility:{'gallery:meetings':'show'}}};
-assert.equal(vis.visibilityVillage(old,'gallery').site_settings.empty_media.gallery_meetings,true);
+assert.equal(vis.visibilityVillage(old,'gallery').site_settings.empty_media.gallery_meetings,false);
 assert.equal(vis.visibilityVillage(v,'gallery',true).site_settings.empty_media.gallery_meetings,true);
 assert.equal(vis.visibilityStyle({...v,site_settings:{section_visibility:{'pages/other:body':'hide'}}},[],'pages/my-page'),'');
 const demo=getDemo();
