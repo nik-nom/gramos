@@ -1,9 +1,9 @@
-import {applySectionTabs} from './section-visibility.js?v=1';
+import {applySectionTabs} from './section-visibility.js?v=6.11.3-audit';
 import {attachDraftRecovery,attachVoiceTyping,attachCropControls} from './oneclick.js?v=1';
-import {mountVisual,embeddedEditor} from './visual-editor.js?v=6.11.2-hotfix';
+import {mountVisual,embeddedEditor} from './visual-editor.js?v=6.11.3-audit';
 import {api,accessRole,getSession} from './data.js?v=6.11.0-oneclick';
-const renderPublic=async(...args)=>(await import('./public.js?v=6.11.2-hotfix')).renderPublic(...args);
-import {renderAdmin,submitAdminForm,adminAction,imageUpload,documentUpload,excelUpload} from './admin.js?v=6.11.2-hotfix';
+const renderPublic=async(...args)=>(await import('./public.js?v=6.11.3-audit')).renderPublic(...args);
+import {renderAdmin,submitAdminForm,adminAction,imageUpload,documentUpload,excelUpload} from './admin.js?v=6.11.3-audit';
 import {previewCSV} from './admin-experience.js?v=6.9.3';
 import {esc,notif} from './utils.js?v=6.9.3';
 
@@ -397,7 +397,7 @@ app.addEventListener('click',async e=>{
    }
    if(action==='set-nav-language'){const selected=actionButton.dataset.lang;if(!['mr','en'].includes(selected))return;lang=selected;saveLanguage(lang);render();return;}
    if(action==='lang'){lang=lang==='mr'?'en':'mr';saveLanguage(lang);render();return;}
-   try{actionButton.disabled=true;await adminAction(actionButton,currentRoute,role,navigate,render);if(embeddedEditor())window.parent.postMessage('gramos-visual-saved',location.origin);}
+   try{actionButton.disabled=true;await adminAction(actionButton,currentRoute,role,navigate,render);if(embeddedEditor()&&['item-status','carousel-order','simple-order','delete-item','restore-item','site-status','publish-site-draft','discard-site-draft'].includes(action))window.parent.postMessage('gramos-visual-saved',location.origin);}
    catch(error){notif(error.message||'Action failed',true);}
    finally{if(actionButton.isConnected)actionButton.disabled=false;}
    return;

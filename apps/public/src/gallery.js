@@ -22,7 +22,7 @@ const section=(v,items,l,type)=>{
  ${records.length||samples.length?`<div class="sv-gallery-tile-grid">${records.map(x=>{
  const url=isVideo?safeLink(x.external_url):imageURL(x.image_url);
  return `<figure class="sv-gallery-tile" data-record-kind="${esc(x.kind)}" data-record-id="${esc(x.id)}">${url?`<a ${isVideo?'target="_blank" rel="noopener noreferrer"':''} href="${esc(url)}" aria-label="${esc(loc(x,'title',l))}">${show||imageURL(x.image_url)?image(x):''}${isVideo?'<span class="sv-gallery-play">▶</span>':''}</a>`:`<div class="sv-gallery-picture">${image(x)}</div>`}<figcaption>${esc(loc(x,'title',l))}</figcaption></figure>`;}).join('')}${sampleTiles}</div>`:
-  `<div class="sv-gallery-tile-grid">${Array.from({length:3},()=>`<figure class="sv-gallery-tile"><img src="/assets/placeholders/photo.svg" alt=""><figcaption>${tr(l,'फोटो अद्याप उपलब्ध नाही','Media not available')}</figcaption></figure>`).join('')}</div>`}</section>`;
+  `<div class="sv-gallery-tile-grid">${Array.from({length:3},()=>`<figure class="sv-gallery-tile"><img src="/assets/placeholders/photo.svg" alt=""><figcaption>${esc(cfg(v,'gallery_empty',l,'फोटो अद्याप उपलब्ध नाही','Media not available'))}</figcaption></figure>`).join('')}</div>`}</section>`;
 };
 export function renderGalleryPage(v,items,l){const query=new URLSearchParams(location.search||'').get('galleryTab');const selected=query&&spec[query]?query:'all';const all=ordered(items);
 return `<div class="sv-gallery-page"><header class="sv-gallery-intro sv-wrap"><h1>${esc(cfg(v,'gallery_page_title',l,'फोटो - व्हिडिओ गॅलरी आणि मीडिया','Photos, Videos & Media'))}</h1>${get(v,'gallery_page_intro',l)?`<p>${esc(get(v,'gallery_page_intro',l))}</p>`:''}

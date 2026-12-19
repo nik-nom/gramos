@@ -1,4 +1,4 @@
-import {renderBeneficiarySections} from './beneficiaries.js?v=6.11.2-hotfix';
+import {renderBeneficiarySections} from './beneficiaries.js?v=6.11.3-audit';
 import {mergeReferenceSchemes} from './schemes-reference.js?v=6.9.3';
 /** GramOS 2.8: Editable Government Schemes page, shared by demo and every village. */
 import {esc,loc,safeLink} from './utils.js?v=6.9.3';
@@ -75,8 +75,8 @@ export function renderSchemesPage(v,items,lang,preview=false){
  * top-level website section. The URL remains stable for links and SEO. */
 export function renderYojanaBeneficiariesPage(v,items,lang='mr'){
  return `<div class="sv-schemes-page sv-yojana-beneficiaries">
-  <header class="sv-g-intro sv-wrap"><h1>${esc(cfg(v,'schemes_page_title',lang,'शासकीय योजना','Government Schemes'))}</h1>
-  <p>${esc(cfg(v,'schemes_intro',lang,'ग्रामपंचायतीशी संबंधित महत्त्वाच्या शासकीय योजनांची माहिती','Important government schemes relevant to the Gram Panchayat'))}</p>
+  <header class="sv-g-intro sv-wrap"><h1>${esc(cfg(v,'beneficiaries_page_title',lang,'लाभार्थी यादी','Beneficiary Lists'))}</h1>
+  <p>${esc(cfg(v,'beneficiaries_page_intro',lang,'ग्रामपंचायत योजनांच्या लाभार्थी याद्या व माहिती','Published scheme beneficiary lists and information'))}</p>
   ${schemeNav(v,lang,'beneficiaries',true)}</header>
   <main class="sv-g-content sv-wrap">${renderBeneficiarySections(v,items,lang)}</main>
  </div>`;

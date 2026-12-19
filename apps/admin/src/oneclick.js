@@ -1,5 +1,5 @@
 // All helpers in this module are admin-only. No public page code is replaced.
-import {factSlots,facilitySlots} from './simple-sections.js?v=1';
+import {factSlots,facilitySlots} from './simple-sections.js?v=6.11.3-audit';
 import {buildChecklist} from './admin-checklist.js?v=2';
 export const userContentKinds=['leaders','officials','news','gallery'];
 export const isAllowedEditorPath=(path,limited=false)=>typeof path==='string'&&!path.startsWith('/')&&!path.includes('..')&&(!limited||/^content\/(leaders|officials|news|gallery)(\?|$)/.test(path));

@@ -14,7 +14,7 @@ export const facilitySlots=[
  ['cctv','बसविण्यात आलेले CCTV','Installed CCTV Cameras']
 ].map(([slug,title_mr,title_en],sort_order)=>({slug,title_mr,title_en,sort_order}));
 export const photoRequired=kind=>['banners','gallery'].includes(kind);
-export const photoTypes=kind=>['banners','gallery','leaders','officials','news','projects','videos','about_blocks','schemes','page_elements','services','facilities'].includes(kind);
+export const photoTypes=kind=>['banners','gallery','leaders','officials','news','projects','videos','about_blocks','page_elements'].includes(kind);
 export const ordered=(rows)=>[...rows].sort((a,b)=>(a.sort_order??0)-(b.sort_order??0)||String(a.id).localeCompare(String(b.id)));
 export function movePosition(rows,id,position){
  const result=ordered(rows),index=result.findIndex(x=>x.id===id);

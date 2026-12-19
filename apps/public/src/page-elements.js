@@ -1,9 +1,10 @@
 import {esc,loc,imageURL,safeLink} from './utils.js?v=6.9.3';
 export const PAGE_TARGETS=Object.freeze(['home','about','services','schemes','beneficiaries','projects','notices','news','gallery','contact','staff','leaders','facilities','pages']);
+export const validPageTarget=target=>PAGE_TARGETS.includes(target)||/^pages\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(String(target||''));
 export const ELEMENT_TYPES=Object.freeze(['text','heading','list','image','link','stat']);
 /** Safe HTML only; never allow an editor to inject arbitrary HTML or JS. */
 export function renderPageElements(items,page,language='mr'){
-  const blocks=(items||[]).filter(x=>x.kind==='page_elements'&&x.status==='published'&&x.details?.page_target===page)
+  const blocks=(items||[]).filter(x=>x.kind==='page_elements'&&x.status==='published'&&(x.details?.page_target===page||(page.startsWith('pages/')&&x.details?.page_target==='pages')))
     .sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
   if(!blocks.length)return '';
   return `<section class="sv-page-elements sv-wrap" aria-label="अधिक माहिती">${blocks.map(item=>{
