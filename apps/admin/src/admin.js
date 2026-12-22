@@ -1,10 +1,10 @@
-import {specsFor,visibilityPages,validMode,sectionMode,placeholderEnabled} from './section-visibility.js?v=6.11.4-clean-media';
+import {specsFor,visibilityPages,validMode,sectionMode,placeholderEnabled} from './section-visibility.js?v=6.11.6-officials';
 import {factSlots,facilitySlots,photoRequired,photoTypes,ordered,movePosition,nextLabel} from './simple-sections.js?v=6.11.4-clean-media';
-import {visualWorkspace} from './visual-editor.js?v=6.11.5-preview';
+import {visualWorkspace} from './visual-editor.js?v=6.11.6-officials';
 import {requestDomain} from './domain-request.mjs?v=6.9.6';
 import {renderDNSRecords,parseDomainInput} from './domain-setup.mjs?v=6.10.4';
 import {parseGoogleVerification} from './google-setup.mjs?v=6.9.5';
-import {renderChecklist,loadChecklistRows,renderPersonStatus,personCheck,savedPhoto,statusBadge} from './admin-checklist.js?v=2';
+import {renderChecklist,loadChecklistRows,renderPersonStatus,personCheck,savedPhoto,statusBadge} from './admin-checklist.js?v=3';
 import {SEO_PAGES,SEO_LABELS,resolveSEO,clearPublicMetadata} from './seo.js?v=6.9.3';
 import {esc,loc,slugify,icon,formatDate,notif,imageURL} from './utils.js?v=6.9.3';
 import {api,configured,call,adminVillages,villageById,uploadPublicImage,getSiteDraft,saveSiteDraft,publishSiteDraft,discardSiteDraft,withVillageDraft} from './data.js?v=6.11.0-oneclick';
@@ -14,12 +14,12 @@ import {FIXED_DUTIES,FIXED_MISSION_MR,FIXED_VALUES_MR} from './about-reference.j
 import {referenceServices,referenceSteps,referenceForms,referenceLinks,referenceFormsPaths,canonicalFormURL} from './services-reference.js?v=6.9.3';
 import {referenceSchemes} from './schemes-reference.js?v=6.9.3';
 import {referenceRTI} from './notices-reference.js?v=6.9.3';
-import {officialSlots,slideSlots,gallerySlots,missingMediaSlots,realMediaURL,leadershipPositions} from './media-slots.js?v=6.10.5-leadership1';
+import {officialSlots,slideSlots,gallerySlots,missingMediaSlots,realMediaURL,leadershipPositions,localOfficialPositions,districtOfficialPositions,isDistrictOfficial,resolvePosition,officialGroup} from './media-slots.js?v=6.11.6-officials';
 import {referenceLeaderCards} from './demo.js?v=6.9.3';
 import {SOCIAL_FIELDS,validateSocialSettings} from './social.js?v=6.9.3';
 import {platformLegalNotice} from './branding.js?v=6.9.3';
 import {PAGE_TARGETS,ELEMENT_TYPES,validPageTarget} from './page-elements.js?v=6.11.4-clean-media';
-import {newVillagePage,clientsPage,staffPage,createVillageWithClient,saveClientRecord,createStaffLogin,exportClients} from './client-admin.js?v=6.11.5-preview';
+import {newVillagePage,clientsPage,staffPage,createVillageWithClient,saveClientRecord,createStaffLogin,exportClients} from './client-admin.js?v=6.11.6-officials';
 import {recentAdminActivity,csvImportPage,downloadCSVTemplate,commitCSVImport} from './admin-experience.js?v=6.9.3';
 import {CSV_KINDS} from './admin-csv.mjs?v=6.9.3';
 
@@ -128,7 +128,7 @@ function pageContentTools(vId,section,lang,slug){
  const link=(path,mr,en,glyph='document')=>[`${base}/${path}`,mr,en,glyph];
  const cats=kind=>recordCategories[kind][2].map(([key,mr,en])=>rec(kind,mr,en,key));
  const groups={
- home:[['मुख्य भाग','Main area',[setting('मुख्य बॅनर फोटो','Main banner photo','banner'),rec('banners','स्लाइड फोटो','Banner slides'),setting('धावती सूचना','Scrolling message','announcement'),setting('स्वागत मजकूर','Welcome text','welcome')]],['मुख्यपृष्ठावरील माहिती','Homepage content',[rec('gallery','फोटो','Photos'),rec('notices','सूचना','Notices'),rec('leaders','मंत्री व राज्य पदाधिकारी','Ministers & state leaders'),rec('officials','पदाधिकारी','Village officials'),rec('schemes','योजना','Schemes'),rec('services','सेवा','Services'),rec('videos','व्हिडिओ','Videos'),rec('news','बातम्या','News'),rec('projects','विकासकामे','Projects'),rec('metrics','गावाचे आकडे','Village statistics'),rec('about_facilities','गावाच्या सुविधा (गावाबद्दल पान)','Village facilities (About page)')]],['दिसणे व क्रम','Layout & appearance',[setting('विभागांचा क्रम','Show / hide & reorder sections','order'),setting('विभागांची शीर्षके','Section headings','headings'),setting('वरचा मेनू','Header & navigation','navigation'),setting('हवामान','Weather box','weather'),link('branding','वरचा लोगो','Header logo','image'),link('footer','फूटर व लोगो','Footer & logos','image')]]],
+ home:[['मुख्य भाग','Main area',[setting('मुख्य बॅनर फोटो','Main banner photo','banner'),rec('banners','स्लाइड फोटो','Banner slides'),setting('धावती सूचना','Scrolling message','announcement'),setting('स्वागत मजकूर','Welcome text','welcome')]],['मुख्यपृष्ठावरील माहिती','Homepage content',[rec('gallery','फोटो','Photos'),rec('notices','सूचना','Notices'),rec('leaders','मंत्री व राज्य पदाधिकारी','Ministers & state leaders'),link('content/officials?group=district','जिल्हा व तालुका अधिकारी','District & Taluka Officials'),link('content/officials?group=local','मुख्यपृष्ठावरील तीन पदाधिकारी','Three homepage village officials'),rec('schemes','योजना','Schemes'),rec('services','सेवा','Services'),rec('videos','व्हिडिओ','Videos'),rec('news','बातम्या','News'),rec('projects','विकासकामे','Projects'),rec('metrics','गावाचे आकडे','Village statistics'),rec('about_facilities','गावाच्या सुविधा (गावाबद्दल पान)','Village facilities (About page)')]],['दिसणे व क्रम','Layout & appearance',[setting('विभागांचा क्रम','Show / hide & reorder sections','order'),setting('विभागांची शीर्षके','Section headings','headings'),setting('वरचा मेनू','Header & navigation','navigation'),setting('हवामान','Weather box','weather'),link('branding','वरचा लोगो','Header logo','image'),link('footer','फूटर व लोगो','Footer & logos','image')]]],
  about:[['गावाची माहिती','Village information',[rec('about_facts','गाव व लोकसंख्या','Village facts & population'),link('settings','गावाचे नाव व पत्ता','Village name & address','settings'),rec('about_sections','अतिरिक्त माहिती','Additional information')]],['पदाधिकारी व कर्मचारी','People',[...cats('officials')]],['समित्या','Committees',[rec('committee_groups','समितीची नावे','Committee names'),rec('committees','समिती सदस्य','Committee members')]],['इतर विभाग','Other sections',[rec('about_facilities','ग्राम सुविधा','Village facilities'),rec('duties','अतिरिक्त जबाबदाऱ्या','Additional duties'),rec('about_blocks','मजकूर व इतर घटक','Extra text, tables & images')]]],
  services:[['लोकसेवेचे विभाग','Service tabs',[rec('services','सेवा व कागदपत्रे','Services & required documents'),rec('service_steps','अर्ज प्रक्रिया','Application steps'),rec('service_forms','PDF अर्ज','Downloadable PDF forms'),rec('service_links','नागरिक सेवा लिंक','Citizen service links')]],['कर भरणा','Tax payment',[setting('QR कोड व पानाचे मजकूर','Payment QR & page text')]]],
  schemes:[['योजना','Scheme tabs',cats('schemes')],['लाभार्थी यादी','Beneficiary lists',cats('beneficiary_lists')]],
@@ -488,9 +488,11 @@ function leadershipEditor(v,rows,lang,kind){
  const base='/admin/villages/'+esc(v.id);
  const t=(mr,en)=>tr(lang,mr,en);
 
- const chosen=new URLSearchParams(location.search).get('focus');
+ const params=new URLSearchParams(location.search),chosen=params.get('focus'),group=params.get('group');
  const selectedSlot=leadershipPositions.some(p=>p.kind===kind&&p.slug===chosen)?chosen:'';
  const card=p=>{
+  const actual=resolvePosition(rows,p);
+  if(actual&&actual.slug!==p.slug)return `<article class="gx-leader-card"><h3>${esc(t(p.subtitle_mr,p.subtitle_en))}</h3><img src="${esc(imageURL(actual.image_url)||'/assets/placeholders/portrait.svg')}" alt="" width="120" height="140"><p>${esc(actual.title_mr||actual.title_en)}</p><a class="btn btn-dark" href="${base}/content/${p.kind}?edit=${esc(actual.id)}">नाव व फोटो बदला</a></article>`;
   const check=personCheck(rows,p);
   const x=check.row||{};
   const k=p.slug;
@@ -517,8 +519,8 @@ function leadershipEditor(v,rows,lang,kind){
  <a class="button-lite" href="/v/${esc(v.slug)}?preview=1" target="_blank" rel="noopener">Preview</a></div>
  <form id="leadershipForm" data-id="${esc(v.id)}">
   ${kind==='leaders'?`<section class="admin-panel"><h2>${t('माननीय मंत्री व पदाधिकारी','State leadership')}</h2><div class="gx-leadership-grid">${leadershipPositions.filter(p=>p.kind==='leaders'&&(!selectedSlot||p.slug===selectedSlot)).map(card).join('')}</div></section>`:''}
-  ${kind==='officials'?`<section class="admin-panel"><h2>${t('ग्रामपंचायत पदाधिकारी आणि कर्मचारी','Village officials')}</h2><div class="gx-leadership-grid">${leadershipPositions.filter(p=>p.kind==='officials'&&(!selectedSlot||p.slug===selectedSlot)).map(card).join('')}</div></section>`:''}
- ${!selectedSlot&&rows.some(r=>r.kind===kind&&!r.deleted_at&&!leadershipPositions.some(p=>p.kind===r.kind&&p.slug===r.slug))?`<section class="admin-panel"><h2>इतर जतन केलेले पदाधिकारी</h2><div class="gx-simple-grid">${rows.filter(r=>r.kind===kind&&!r.deleted_at&&!leadershipPositions.some(p=>p.kind===r.kind&&p.slug===r.slug)).map(r=>`<article class="gx-simple-card"><img src="${esc(imageURL(r.image_url)||'/assets/placeholders/portrait.svg')}" alt=""><h3>${esc(r.title_mr||r.title_en)}</h3><a class="btn btn-dark" href="${base}/content/${esc(r.kind)}?edit=${esc(r.id)}">नाव व फोटो बदला</a></article>`).join('')}</div></section>`:''}
+  ${kind==='officials'?[[localOfficialPositions,'local','मुख्यपृष्ठावरील तीन पदाधिकारी','Three homepage village officials'],[districtOfficialPositions,'district','जिल्हा व तालुका स्तरावरील अधिकारी','District & Taluka Officials']].filter(([specs,g])=>selectedSlot?specs.some(p=>p.slug===selectedSlot):!group||g===group).map(([specs,g,mr,en])=>`<section class="admin-panel"><h2>${t(mr,en)}</h2><div class="gx-leadership-grid">${specs.filter(p=>!selectedSlot||p.slug===selectedSlot).map(card).join('')}</div></section>`).join(''):''}
+ ${!selectedSlot&&group!=='district'&&rows.some(r=>r.kind===kind&&!r.deleted_at&&!leadershipPositions.some(p=>p.kind===r.kind&&p.slug===r.slug))?`<section class="admin-panel"><h2>इतर जतन केलेले पदाधिकारी</h2><div class="gx-simple-grid">${rows.filter(r=>r.kind===kind&&!r.deleted_at&&!leadershipPositions.some(p=>p.kind===r.kind&&p.slug===r.slug)).map(r=>`<article class="gx-simple-card"><img src="${esc(imageURL(r.image_url)||'/assets/placeholders/portrait.svg')}" alt=""><h3>${esc(r.title_mr||r.title_en)}</h3><a class="btn btn-dark" href="${base}/content/${esc(r.kind)}?edit=${esc(r.id)}">नाव व फोटो बदला</a></article>`).join('')}</div></section>`:''}
  <div class="gx-leadership-save"><button type="submit" class="btn btn-dark">${t('जतन करा','Save changes')}</button><a class="button-lite" href="${base}/content/${kind}">सर्व पदाधिकारी</a><span class="admin-save-hint" hidden>${t('जतन न केलेले बदल','Unsaved changes')}</span>
  <a class="button-lite" href="${base}/content/${kind}?advanced=1">अधिक पर्याय</a></div></form>`;
 }
@@ -608,7 +610,7 @@ async function contentEditor(v,items,kind,lang){
  ${field('columns_mr','Table columns — Marathi (use | between column headings)',x.details?.columns_mr||'',{placeholder:'नाव | पदनाम | समितीतील पद'})}
  ${field('columns_en','Table columns — English (use | between headings)',x.details?.columns_en||'',{placeholder:'Name | Designation | Role'})}
  <div class="admin-blue-note">For tables, put one row on each line in Body; separate cells with |. For metric tiles use "Label | Value" per line. For lists, one bullet per line. Choose a tab and publish.</div>`:''}
- ${kind==='officials'?`<label class="field"><span>Show on About tab</span><select name="about_group"><option value="representatives" ${x.details?.about_group!=='staff'?'selected':''}>Office bearers / पदाधिकारी</option><option value="staff" ${x.details?.about_group==='staff'?'selected':''}>Staff / कर्मचारी</option></select></label>
+ ${kind==='officials'?`<label class="field"><span>Show on About tab</span><select name="about_group"><option value="representatives" ${(!x.details?.about_group||x.details?.about_group==='representatives')?'selected':''}>Office bearers / पदाधिकारी</option><option value="staff" ${x.details?.about_group==='staff'?'selected':''}>Staff / कर्मचारी</option><option value="district" ${x.details?.about_group==='district'?'selected':''}>जिल्हा व तालुका अधिकारी</option></select></label>
    ${field('ward_mr','Ward / area — Marathi',x.details?.ward_mr||'')}${field('ward_en','Ward / area — English',x.details?.ward_en||'')}
    ${field('phone','Contact phone (optional)',x.details?.phone||'')}${field('elected_date','Election / joining date',x.details?.elected_date||'',{type:'date'})}`:''}
  ${kind==='committees'?`${(()=>{const current=x.details?.committee_key||'';const groups=new Map(items.filter(i=>i.kind==='committee_groups'&&i.slug).map(i=>[i.slug,loc(i,'title',lang)||i.slug]));for(const i of items.filter(i=>i.kind==='committees'&&i.details?.committee_key))if(!groups.has(i.details.committee_key))groups.set(i.details.committee_key,loc(i.details,'committee_title',lang)||i.details.committee_key);if(current&&!groups.has(current))groups.set(current,current);return `<label class="field"><span>${tr(lang,'समिती निवडा','Choose committee')}</span><select name="committee_key" required><option value="">${tr(lang,'समिती निवडा','Select a committee')}</option>${[...groups].map(([key,title])=>`<option value="${esc(key)}" ${key===current?'selected':''}>${esc(title)}</option>`).join('')}</select></label><a class="button-lite" href="/admin/villages/${esc(v.id)}/content/committee_groups?from=about">+ ${tr(lang,'नवीन समिती तयार करा','Create a committee first')}</a>`;})()}${field('committee_title_mr','Committee heading — Marathi',x.details?.committee_title_mr||'')}${field('committee_title_en','Committee heading — English',x.details?.committee_title_en||'')}${field('committee_role_mr','Role in committee — Marathi',x.details?.committee_role_mr||'')}${field('committee_role_en','Role in committee — English',x.details?.committee_role_en||'')}`:''}
@@ -722,7 +724,7 @@ async function saveLeadership(form,route,rerender){
 
   if(p.kind==='officials')payload.details={
    ...(x?.details||{}),
-   about_group:k==='official-3'?'staff':'representatives'
+   about_group:officialGroup(k)
   };
   pending.push({p,x,payload,file});
  }
@@ -796,7 +798,7 @@ export async function submitAdminForm(form,route,role,navigate,rerender){
    const file=fd.get('photo');if(file?.size&&fd.has('remove'))throw Error('Choose upload or removal, not both.');
    const payload={title_mr:name,title_en:x&&x.title_mr===name?(x.title_en||name):name,image_url:fd.has('remove')?'':x?.image_url||''};
    if(file?.size)payload.image_url=await uploadPublicImage(file,route[2]);
-   const q=x?api.from('content_items').update(payload).eq('id',x.id).eq('village_id',route[2])[x.updated_at==null?'is':'eq']('updated_at',x.updated_at??null):api.from('content_items').insert({...payload,village_id:route[2],kind,slug:slot.slug,subtitle_mr:slot.subtitle_mr,subtitle_en:slot.subtitle_en,sort_order:slot.sort_order,status:'published',details:kind==='officials'?{about_group:slot.slug==='official-3'?'staff':'representatives'}:{}});
+   const q=x?api.from('content_items').update(payload).eq('id',x.id).eq('village_id',route[2])[x.updated_at==null?'is':'eq']('updated_at',x.updated_at??null):api.from('content_items').insert({...payload,village_id:route[2],kind,slug:slot.slug,subtitle_mr:slot.subtitle_mr,subtitle_en:slot.subtitle_en,sort_order:slot.sort_order,status:'published',details:kind==='officials'?{about_group:officialGroup(slot.slug)}:{}});
    if((await call(q.select('id')))?.length!==1)throw Error('Could not save position.');
    notif('Saved');rerender();return;
  }
@@ -1317,7 +1319,7 @@ export async function excelUpload(input){
 }
 
 const emptyMediaOptions=[
- ['banners','मुख्य बॅनर'],['home_gallery','मुख्यपृष्ठ गॅलरी'],['leaders','मंत्री'],['officials','पदाधिकारी'],['news','बातम्या'],['projects','विकासकामे'],
+ ['banners','मुख्य बॅनर'],['home_gallery','मुख्यपृष्ठ गॅलरी'],['leaders','मंत्री'],['officials','पदाधिकारी'],['district_officials','जिल्हा व तालुका अधिकारी'],['news','बातम्या'],['projects','विकासकामे'],
  ['gallery_meetings','सभा'],['gallery_campaigns','अभियान उपक्रम'],['gallery_development','विकासकामे / योजना'],['gallery_cultural','सामाजिक व सांस्कृतिक कार्यक्रम'],['gallery_press','पेपर कात्रणे'],['gallery_videos','व्हिडिओ गॅलरी'],['extra_images','अधिक घटकांचे फोटो']
 ];
 function visibilityEditor(v){
@@ -1331,9 +1333,13 @@ function placeholderSettings(v,lang){
  return `<div class="admin-page-top"><h1>रिकामे फोटो दाखवायचे?</h1></div><section class="admin-panel"><p>सार्वजनिक वेबसाइटवर रिकामे फोटो सामान्यतः लपवले जातात. ज्या विभागात रिकाम्या जागा हव्यात तोच निवडा. संपादन करताना सर्व रिकाम्या जागा दिसतील. खरे फोटो व मजकूर हटवले जाणार नाहीत.</p><form id="placeholderSettingsForm" data-id="${esc(v.id)}"><label class="field"><span><input type="checkbox" name="hide_all"> सर्व रिकामे फोटो लपवा (खालील निवडींकडे दुर्लक्ष करा)</span></label>${emptyMediaOptions.map(([key,name])=>`<label class="field"><span>${esc(name)}</span><span><input type="checkbox" name="${key}" ${placeholderEnabled(v,key)?'checked':''}> रिकाम्या फोटोची जागा दाखवा</span></label>`).join('')}<p>प्रकाशित केल्यास इतर जतन केलेले साइटचे मसुदेही प्रकाशित होतील.</p><button class="button-lite" type="submit" data-save-mode="draft">मसुदा जतन करा</button> <button class="btn btn-dark" type="submit" data-save-mode="publish">जतन करा व प्रकाशित करा</button></form></section>`;
 }
 function limitedPeople(v,rows,kind,lang){
+ const params=new URLSearchParams(location.search),focus=params.get('focus'),group=params.get('group');
  const specs=leadershipPositions.filter(p=>p.kind===kind);
- const all=[...specs,...rows.filter(x=>!specs.some(p=>p.slug===x.slug)&&!x.deleted_at)];const focus=new URLSearchParams(location.search).get('focus');const cards=all.some(p=>p.slug===focus)?all.filter(p=>p.slug===focus):all;
- return `<h1>${kind==='leaders'?'मंत्री':'पदाधिकारी'}</h1><div class="gx-leadership-grid">${cards.map(p=>{
+ const mapped=specs.map(p=>{const x=resolvePosition(rows,p);return x&&x.slug!==p.slug?{...x,subtitle_mr:p.subtitle_mr,subtitle_en:p.subtitle_en,_position:p.slug}:p;});
+ const all=[...mapped,...rows.filter(x=>!mapped.some(p=>p.slug===x.slug)&&!x.deleted_at)];
+ const filtered=group==='district'?all.filter(isDistrictOfficial):group==='local'?all.filter(p=>!isDistrictOfficial(p)):all;
+ const cards=all.some(p=>p.slug===focus||p._position===focus)?all.filter(p=>p.slug===focus||p._position===focus):filtered;
+ return `<h1>${kind==='leaders'?'मंत्री':group==='district'?'जिल्हा व तालुका अधिकारी':'पदाधिकारी'}</h1><div class="gx-leadership-grid">${cards.map(p=>{
   const matches=rows.filter(r=>r.slug===p.slug);const x=matches[0];
   if(matches.length>1)return `<article class="gx-leader-card"><h3>${esc(p.subtitle_mr||p.title_mr||p.slug)}</h3><p>एकापेक्षा जास्त नोंदी आहेत. प्रशासकाशी संपर्क साधा.</p></article>`;
   if(x?.deleted_at)return `<article class="gx-leader-card"><h3>${esc(p.subtitle_mr)}</h3><p>ही नोंद प्रशासकाने पुनर्संचयित करावी.</p></article>`;

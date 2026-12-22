@@ -1,14 +1,14 @@
 // All helpers in this module are admin-only. No public page code is replaced.
 import {factSlots,facilitySlots} from './simple-sections.js?v=6.11.4-clean-media';
-import {buildChecklist} from './admin-checklist.js?v=2';
+import {buildChecklist} from './admin-checklist.js?v=3';
 export const userContentKinds=['leaders','officials','news','gallery'];
 export const isAllowedEditorPath=(path,limited=false)=>typeof path==='string'&&!path.startsWith('/')&&!path.includes('..')&&(!limited||/^content\/(leaders|officials|news|gallery)(\?|$)/.test(path));
 export function quickChecklist(v,working,rows,restricted=false){
  const c=buildChecklist(v,working,rows,'mr');
  const groups=c.groups.filter(g=>!restricted||userContentKinds.includes(g.key));
  const required=groups.flatMap(g=>g.items).filter(r=>r.state!=='optional');
- const extras=c.optional.filter(r=>!restricted||['news','gallery-records'].includes(r.key));
- const incomplete=[...required.filter(r=>r.state!=='complete'),...extras.filter(r=>['partial','draft','review'].includes(r.state)).flatMap(r=>r.missing?.length?r.missing.map(x=>({mr:x.title_mr||'फोटो / माहिती नाही',detail:r.mr,state:'partial',path:'content/'+(r.key==='gallery-records'?'gallery':r.key)+'?edit='+encodeURIComponent(x.id)})):[r])].filter(r=>isAllowedEditorPath(r.path,restricted));
+ const extras=c.optional.filter(r=>!restricted||(['news','gallery-records'].includes(r.key)||r.key.startsWith('district-')));
+ const incomplete=[...required.filter(r=>r.state!=='complete'),...extras.filter(r=>(['partial','draft','review'].includes(r.state)||r.key.startsWith('district-')&&r.state==='missing')).flatMap(r=>r.missing?.length?r.missing.map(x=>({mr:x.title_mr||'फोटो / माहिती नाही',detail:r.mr,state:'partial',path:'content/'+(r.key==='gallery-records'?'gallery':r.key)+'?edit='+encodeURIComponent(x.id)})):[r])].filter(r=>isAllowedEditorPath(r.path,restricted));
  const optionalTasks=restricted?[]:[['about_facts',factSlots],['about_facilities',facilitySlots]].flatMap(([kind,slots])=>slots.filter(slot=>!rows.some(r=>!r.deleted_at&&(r.kind===kind||(kind==='about_facilities'&&r.kind==='facilities'))&&(r.slug===slot.slug||r.title_mr===slot.title_mr||r.title_en===slot.title_en)&&String(r.details?.value_mr??r.details?.value??'').trim()!=='')).map(slot=>({mr:slot.title_mr,detail:'ऐच्छिक',path:'content/'+kind+'?focus='+encodeURIComponent(slot.slug)})));
  return {optionalTasks,total:required.length,complete:required.filter(r=>r.state==='complete').length,tasks:incomplete.map(r=>restricted&&r.state==='review'&&r.path.startsWith('content/')?{...r,path:r.path.split('?')[0]+'?focus='+encodeURIComponent(r.key),detail:'प्रशासकाने तपासावे'}:r)};
 }

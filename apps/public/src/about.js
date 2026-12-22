@@ -1,10 +1,11 @@
+import {isDistrictOfficial} from './media-slots.js?v=6.11.6-officials';
 /**
  * Shamvadi About Gram Panchayat page: six reference-aligned tabs.
  * Every village-specific fact, official, committee, facility and duty comes from
  * villages/site_settings or published content_items; no real village facts live here.
  */
 import {esc,loc,imageURL,safeLink} from './utils.js?v=6.9.3';
-import {officialSlots,missingMediaSlots,portraitPlaceholder} from './media-slots.js?v=6.9.3';
+import {officialSlots,missingMediaSlots,portraitPlaceholder} from './media-slots.js?v=6.11.6-officials';
 import {FIXED_MISSION_MR,FIXED_MISSION_EN,FIXED_VALUES_MR,FIXED_VALUES_EN,FIXED_DUTIES} from './about-reference.js?v=6.9.3';
 const tr=(l,m,e)=>l==='mr'?m:e;
 const cfg=(v,key,l)=>String(v.site_settings?.[`${key}_${l}`]||v.site_settings?.[`${key}_${l==='mr'?'en':'mr'}`]||'');
@@ -65,7 +66,7 @@ function renderExtra(v,items,l){
   </section>`;
 }
 function people(v,items,l,group){
- const candidates=all(items,'officials');
+ const candidates=all(items,'officials').filter(x=>!isDistrictOfficial(x));
  const filtered=candidates.filter(x=>group==='staff'?x.details?.about_group==='staff':x.details?.about_group!=='staff');
  const show=v.site_settings?.empty_media?.officials!==false;
  if(!show&&!filtered.length)return '';

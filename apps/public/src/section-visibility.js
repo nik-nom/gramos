@@ -1,3 +1,4 @@
+import {isDistrictOfficial,officialPositionRows} from './media-slots.js?v=6.11.6-officials';
 // Shared with public app. Selectors are developer-owned, never taken from the database.
 const c=(k,p='')=>'content/'+k+(p?'?'+p:'');
 const s=(p,part='')=>p+'?view=settings'+(part?'&part='+part:'');
@@ -7,7 +8,7 @@ const notices=[['notice','सूचना'],['financial','जमा खर्च
 const project=[['ongoing','सुरू असलेले प्रकल्प'],['completed','पूर्ण प्रकल्प'],['upcoming','आगामी प्रकल्प'],['other','इतर प्रकल्प']];
 const common=[row('brand','गावाचा लोगो व नाव','.sv-brand','branding'),row('ticker','धावती सूचना','.sv-ticker',s('home','announcement')),row('logos','तळाचे लोगो','.sv-page-logo-band','footer'),row('footer','फूटर','.sv-footer','footer')];
 const definitions={
- home:[row('banner','मुख्य फोटो','#svHero',s('home','banner'),'banners'),row('welcome','स्वागत मजकूर','.sv-welcome',s('home','welcome')),row('gallery','फोटो गॅलरी','.sv-gallery-area',c('gallery'),'gallery'),row('notices','सूचना','.sv-notices',c('notices'),'notices'),row('leaders','मंत्री','.sv-people-panel:has(.sv-profile-leaders),.sv-people-panel:has(#svLeaders)',c('leaders'),'leaders'),row('officials','पदाधिकारी','.sv-people-panel:has(.sv-profile-officials)',c('officials'),'officials'),row('schemes','योजना','.sv-schemes-box',c('schemes')),row('contact','संपर्क','.sv-contact-box','settings'),row('weather','हवामान','.sv-weather-box',s('home','weather')),row('services','नागरिक सेवा','.sv-service-column',c('services'),'services'),row('video','व्हिडिओ','.sv-video',c('videos'),'videos'),row('news','बातम्या','.sv-news',c('news'),'news'),row('projects','विकासकामे','.sv-projects',c('projects'),'projects'),row('metrics','सुविधा व आकडे','.sv-facilities',c('metrics'),'metrics')],
+ home:[row('banner','मुख्य फोटो','#svHero',s('home','banner'),'banners'),row('welcome','स्वागत मजकूर','.sv-welcome',s('home','welcome')),row('gallery','फोटो गॅलरी','.sv-gallery-area',c('gallery'),'gallery'),row('notices','सूचना','.sv-notices',c('notices'),'notices'),row('leaders','मंत्री','.sv-people-panel:has(.sv-profile-leaders),.sv-people-panel:has(#svLeaders)',c('leaders'),'leaders'),row('district-officials','जिल्हा व तालुका अधिकारी','.sv-district-people',c('officials','group=district'),'officials'),row('officials','पदाधिकारी','.sv-people-panel:has(.sv-profile-officials)',c('officials','group=local'),'officials'),row('schemes','योजना','.sv-schemes-box',c('schemes')),row('contact','संपर्क','.sv-contact-box','settings'),row('weather','हवामान','.sv-weather-box',s('home','weather')),row('services','नागरिक सेवा','.sv-service-column',c('services'),'services'),row('video','व्हिडिओ','.sv-video',c('videos'),'videos'),row('news','बातम्या','.sv-news',c('news'),'news'),row('projects','विकासकामे','.sv-projects',c('projects'),'projects'),row('metrics','सुविधा व आकडे','.sv-facilities',c('metrics'),'metrics')],
  about:[row('intro','पानाचे शीर्षक','.sv-a-pagehead > h1,.sv-a-pagehead > p',s('about')),row('facts','गावाची माहिती','.sv-a-primary',c('about_facts')),row('mission','ध्येय व मूल्ये','.sv-a-pillars',s('about')),row('extra','अतिरिक्त माहिती','.sv-a-extra-plain',c('about_sections'),'about_sections'),row('officials','पदाधिकारी','[data-visibility-about="officials"],#about-panel-officials > h2,#about-panel-officials .sv-a-people-grid',c('officials','category=representatives'),'officials','representatives','about_group','representatives'),row('staff','कर्मचारी','[data-visibility-about="staff"],#about-panel-staff > h2,#about-panel-staff .sv-a-people-grid',c('officials','category=staff'),'officials','staff','about_group','representatives'),row('committees','समित्या','[data-visibility-about="committees"],#about-panel-committees > h2,#about-panel-committees .sv-a-committee,#about-panel-committees .sv-a-committee-empty',c('committees'),'committees'),row('facilities','सुविधा','[data-visibility-about="facilities"],#about-panel-facilities > h2,#about-panel-facilities .sv-a-facility-background',c('about_facilities'),'about_facilities'),row('duties','जबाबदाऱ्या','#about-panel-duties > h2,.sv-a-duties-intro,.sv-a-duties-grid',c('duties')),row('blocks','अधिक घटक','.sv-a-block',c('about_blocks'),'about_blocks')],
  services:[row('intro','पानाचे शीर्षक','.sv-l-intro > h1,.sv-l-intro > p',s('services')),...[['available','सेवा','services'],['steps','अर्ज प्रक्रिया','service_steps'],['forms','PDF अर्ज','service_forms'],['links','नागरिक सेवा लिंक','service_links'],['payment','QR कोड','']].map(([k,l,t])=>row(k,l,'.sv-l-'+k,t?c(t):s('services'),t))],
  schemes:[row('intro','पानाचे शीर्षक','.sv-g-intro > h1,.sv-g-intro > p',s('schemes')),...[['individual','वैयक्तिक योजना'],['public','सार्वजनिक योजना']].map(([k,l])=>row(k,l,'.sv-g-'+k,c('schemes','category='+k),'schemes',k,'scheme_type','individual'))],
@@ -18,7 +19,7 @@ const definitions={
  gallery:[row('intro','पानाचे शीर्षक','.sv-gallery-intro > h1,.sv-gallery-intro > p',s('gallery')),...gallery.map(([k,l])=>row(k,l,'.sv-gallery-group[data-gallery-type="'+k+'"]',k==='videos'?c('videos'):c('gallery','category='+k),k==='videos'?'videos':'gallery',k==='videos'?'':k,'gallery_type','meetings'))],
  contact:[row('intro','पानाचे शीर्षक','.sv-contact-intro > h1,.sv-contact-intro > p',s('contact')),row('details','संपर्क माहिती','.sv-contact-info-grid > .sv-contact-panel:not(.sv-contact-map-box)','settings'),row('map','नकाशा','.sv-contact-map-box,.sv-contact-map-standalone',s('contact')),row('social','समाजमाध्यमे','.sv-contact-social-small,#contact-panel-social > article','footer'),row('form','नागरिक अर्ज','.sv-contact-form-panel,.sv-contact-form-link',s('contact'))],
  leaders:[row('people','मंत्री','.sv-people-panel',c('leaders'),'leaders')],
- staff:[row('people','पदाधिकारी','.sv-people-panel',c('officials'),'officials')],
+ staff:[row('people','पदाधिकारी','.sv-people-panel:not(.sv-district-people)',c('officials','group=local'),'officials'),row('district-officials','जिल्हा व तालुका अधिकारी','.sv-district-people',c('officials','group=district'),'officials')],
  facilities:[row('list','सुविधा','.gp-content-cards',c('facilities'),'facilities')],
  pages:[row('body','पानाची माहिती','.gp-detail',c('pages'),'pages')]
 };
@@ -30,6 +31,9 @@ const realPhoto=x=>typeof x==='string'&&(/^(https:\/\/|\/(?!\/))/i.test(x))&&!/\
 const value=x=>x!==undefined&&x!==null&&String(x).trim()!=='';
 export function hasSectionContent(v,items,spec,page){
  const ss=v.site_settings||{};
+ const live=items.filter(x=>x.status==='published'&&!x.deleted_at);
+ if(spec.id==='staff:district-officials')return live.some(x=>isDistrictOfficial(x)&&value(x.title_mr||x.title_en));
+ if(spec.key==='district-officials'||spec.id==='home:officials')return officialPositionRows(live,spec.key==='district-officials').some(x=>value(x.title_mr||x.title_en));
  if(spec.id==='global:logos')return (Array.isArray(ss.footer_logos)?ss.footer_logos:[]).some(x=>realPhoto(typeof x==='string'?x:x?.url))||realPhoto(ss.footer_logo_url);
  if(spec.id==='global:ticker')return true; // default quote is real template text
  if(spec.key==='banner')return realPhoto(v.hero_image_url)||items.some(x=>x.kind==='banners'&&x.status==='published'&&!x.deleted_at&&realPhoto(x.image_url));
@@ -44,6 +48,7 @@ export function hasSectionContent(v,items,spec,page){
  if(!spec.kind)return true; // essential/static template copy is already actual content.
  return items.some(x=>{
   if(x.deleted_at||x.status!=='published'||String(x.id||'').startsWith('template-'))return false;
+  if(spec.kind==='officials'&&isDistrictOfficial(x))return false;
   if(x.kind!==spec.kind&&!(spec.kind==='about_facilities'&&x.kind==='facilities')&&!(spec.kind==='committees'&&x.kind==='committee_groups'))return false;
   if(spec.category&&(x.details?.[spec.field]||spec.fallback)!==spec.category&&!(spec.kind==='page_elements'&&page.startsWith('pages/')&&x.details?.page_target==='pages'))return false;
   if(spec.kind==='pages'&&page.startsWith('pages/')&&x.slug!==page.slice(6))return false;
@@ -55,7 +60,7 @@ export function hasSectionContent(v,items,spec,page){
 }
 export function sectionHidden(v,items,spec,page){const m=sectionMode(v,spec.id);return m==='hide'||m==='filled'&&!hasSectionContent(v,items,spec,page);}
 // Photos are opt-in on real sites. Section visibility is independent of photo visibility.
-export const emptyMediaKeys=['banners','home_gallery','leaders','officials','news','projects','gallery_meetings','gallery_campaigns','gallery_development','gallery_cultural','gallery_press','gallery_videos','extra_images'];
+export const emptyMediaKeys=['banners','home_gallery','leaders','officials','district_officials','news','projects','gallery_meetings','gallery_campaigns','gallery_development','gallery_cultural','gallery_press','gallery_videos','extra_images'];
 export function placeholderEnabled(v,key){
  return v._visualEditing===true || (v.id==='demo'?v.site_settings?.empty_media?.[key]!==false:v.site_settings?.empty_media?.[key]===true);
 }

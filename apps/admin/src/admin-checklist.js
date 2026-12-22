@@ -1,3 +1,4 @@
+import {districtOfficialPositions,resolvePosition} from './media-slots.js?v=6.11.6-officials';
 // Admin-only, read-only checklist. No template/sample rows or unsaved values count as complete.
 const T = (lang,mr,en) => lang==='mr'?mr:en;
 const escape = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -93,6 +94,11 @@ export function buildChecklist(v,working,rows,lang='mr',{fixed=true}={}){
  // Incomplete existing photo records also merit attention, even if other photos are published.
  const incompleteGallery=kind('gallery').filter(r=>!savedPhoto(r.image_url)&&!hidden('gallery_'+(r.details?.gallery_type||'meetings')));
  if(incompleteGallery.length)optional.unshift({...entry('gallery-records','रिकामे गॅलरी फोटो','Gallery entries without photos','partial','content/gallery',T(lang,incompleteGallery.length+' फोटो नाहीत',incompleteGallery.length+' missing photos')),missing:incompleteGallery});
+ if(fixed)for(const p of districtOfficialPositions){
+  const resolved=resolvePosition(rows,p), c=personCheck(rows,resolved?{...p,slug:resolved.slug}:p);
+  const state=!c.row&&!c.reason?(v.site_settings?.empty_media?.district_officials===true?'missing':'optional'):c.state;
+  optional.push({...entry(p.slug,p.subtitle_mr,p.subtitle_en,state,'content/officials?focus='+encodeURIComponent(resolved?.slug||p.slug),!c.name||!c.photo?T(lang,'नाव किंवा फोटो अपूर्ण','Name or photo incomplete'):''),missing:[]});
+ }
  const checks=groups.flatMap(g=>g.items).filter(x=>x.state!=='optional'),complete=checks.filter(c=>c.state==='complete').length;
  return {groups:groups.map(g=>({...g,state:summaryState(g.items)})),optional,complete,total:checks.length,attention:checks.length-complete};
 }

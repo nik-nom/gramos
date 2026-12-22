@@ -6,7 +6,7 @@
 import {esc,loc,icon,imageURL,safeLink,formatDate} from './utils.js?v=6.9.3';
 import {socialUrl,SOCIAL_FIELDS} from './social.js?v=6.9.3';
 import {MARATHI_SOCIAL_HEADING,platformLegalNotice} from './branding.js?v=6.9.3';
-import {officialSlots,leaderSlots,slideSlots,gallerySlots,missingMediaSlots,portraitPlaceholder,realMediaURL,leadershipPositions} from './media-slots.js?v=6.10.8-visual1';
+import {officialSlots,leaderSlots,slideSlots,gallerySlots,missingMediaSlots,portraitPlaceholder,realMediaURL,leadershipPositions,localOfficialPositions,districtOfficialPositions,isDistrictOfficial,resolvePosition} from './media-slots.js?v=6.11.6-officials';
 import {renderPageElements} from './page-elements.js?v=6.11.4-clean-media';
 const tr=(l,m,e)=>l==='mr'?m:e;
 const get=(v,k,l)=>String(v.site_settings?.[`${k}_${l}`]||v.site_settings?.[`${k}_${l==='mr'?'en':'mr'}`]||'');
@@ -54,20 +54,29 @@ function hero(v,items,l){
 }
 function notices(v,items,l){return `<aside class="sv-notices">${heading('🔔 '+(get(v,'notices_heading',l)||label('notices',l)))}<div class="sv-notice-list">${by(items,'notices').slice(0,3).map(x=>`<a data-record-kind="notices" data-record-id="${esc(x.id||'')}" data-record-slug="${esc(x.slug||'')}" href="${linkFor(v,'notices')}"><strong>${esc(loc(x,'title',l))}</strong><small>${esc(x.details?.event_date||formatDate(x.created_at,l))}</small></a>`).join('')||`<div class="sv-empty">${tr(l,'सूचना उपलब्ध नाहीत','No notices published')}</div>`}</div>${pill(v,'notices',l)}</aside>`;}
 function galleryNotice(v,items,l){return `<section class="sv-wrap sv-gallery-row"><div class="sv-gallery-area">${heading(get(v,'gallery_heading',l)||label('gallery',l))}${carousel('svGallery',by(items,'gallery').filter(x=>imageURL(realMediaURL(x.image_url))),'sv-gallery-carousel',l,v._templatePreview,v.site_settings?.empty_media?.home_gallery!==false)}<div class="sv-center">${pill(v,'gallery',l,tr(l,'सर्व फोटो पहा','View all photos'))}</div></div>${notices(v,items,l)}</section>`;}
-export function peopleCards(v,items,kind,l){
- const saved=by(items,kind);
- const slots=leadershipPositions.filter(p=>p.kind===kind);
+export function peopleCards(v,items,kind,l,mode='all'){
+ const district=mode.startsWith('district'), curated=mode==='home'||mode==='district';
+ const key=district?'district_officials':kind;
+ const saved=by(items,kind).filter(x=>!x.deleted_at&&(kind!=='officials'||isDistrictOfficial(x)===district));
+ const slots=kind==='officials'?(district?districtOfficialPositions:localOfficialPositions):leadershipPositions.filter(p=>p.kind===kind);
+ const used=new Set();
  const list=slots.map(p=>{
-   const x=saved.find(r=>r.slug===p.slug);
-   return x?{...x,subtitle_mr:x.subtitle_mr||p.subtitle_mr,subtitle_en:x.subtitle_en||p.subtitle_en}:{...p,_placeholder:true};
+  const x=resolvePosition(saved,p);
+  if(x&&!used.has(x)){used.add(x);return {...x,subtitle_mr:x.subtitle_mr||p.subtitle_mr,subtitle_en:x.subtitle_en||p.subtitle_en};}
+  return {...p,_placeholder:true};
  });
- list.push(...saved.filter(x=>!slots.some(p=>p.slug===x.slug)));
- if(v.site_settings?.empty_media?.[kind]===false){for(let i=list.length-1;i>=0;i--)if(list[i]._placeholder)list.splice(i,1);}
+ if(!curated)list.push(...saved.filter(x=>!used.has(x)&&!slots.some(p=>p.slug===x.slug)));
+ if(v.site_settings?.empty_media?.[key]===false){for(let i=list.length-1;i>=0;i--)if(list[i]._placeholder)list.splice(i,1);}
  const card=x=>{if(x._placeholder){const sample=Boolean(x.sample_image);return `<article class="sv-profile sv66-profile-placeholder"><img class="sv-profile-photo" src="${portraitPlaceholder(x,sample)}" alt="" width="132" height="170" loading="lazy" decoding="async"><strong>${sample?tr(l,'नमुना फोटो — प्रत्यक्ष पदाधिकारी नाही','Sample photo — not actual officeholder'):tr(l,'नाव अद्याप उपलब्ध नाही','Name not available')}</strong><small>${esc(loc(x,'subtitle',l)||tr(l,'पद उपलब्ध नाही','Designation not available'))}</small></article>`;}
- return `<a class="sv-profile" href="${linkFor(v,kind==='leaders'?'leaders':'staff')}">${v.site_settings?.empty_media?.[kind]===false&&!imageURL(realMediaURL(x.image_url))?'':img(imageURL(x.image_url)||'/assets/placeholders/portrait.svg',`class="sv-profile-photo" alt="${esc(loc(x,'title',l))}" width="132" height="170"`)}<strong>${esc(loc(x,'title',l))}</strong><small>${esc(loc(x,'subtitle',l))}</small></a>`;};
- if(kind!=='leaders'||list.length<=3)return `<div class="sv-profile-grid sv-profile-${kind}">${list.map(card).join('')}</div>`;
+ return `<a class="sv-profile" href="${linkFor(v,kind==='leaders'?'leaders':'staff')+(district?'#district-officials':'')}">${v.site_settings?.empty_media?.[key]===false&&!imageURL(realMediaURL(x.image_url))?'':img(imageURL(x.image_url)||'/assets/placeholders/portrait.svg',`class="sv-profile-photo" alt="${esc(loc(x,'title',l))}" width="132" height="170"`)}<strong>${esc(loc(x,'title',l))}</strong><small>${esc(loc(x,'subtitle',l))}</small></a>`;};
+ if(kind!=='leaders'||list.length<=3)return `<div class="sv-profile-grid sv-profile-${district?'district':kind}">${list.map(card).join('')}</div>`;
  const groups=[];for(let i=0;i<list.length;i+=3){const start=Math.min(i,list.length-3);groups.push(list.slice(start,start+3));}
  return `<div class="sv-profile-carousel" id="svLeaders" data-index="0" role="region" aria-label="${esc(label('leaders',l))}" tabindex="0">${groups.map((group,i)=>`<div class="sv-profile-grid sv-profile-leaders sv-profile-page" ${i?'hidden':''}>${group.map(card).join('')}</div>`).join('')}<div class="sv-profile-controls"><button type="button" data-action="profile-prev" aria-label="${tr(l,'मागील','Previous')}">‹</button>${groups.map((_,i)=>`<button type="button" data-action="profile-dot" data-index="${i}" aria-pressed="${i===0}" aria-label="${tr(l,'गट','Group')} ${i+1}" class="sv-profile-dot"></button>`).join('')}<button type="button" data-action="profile-next" aria-label="${tr(l,'पुढील','Next')}">›</button></div></div>`;
+}
+export function districtPeoplePanel(v,items,l,full=false){
+ const cards=peopleCards(v,items,'officials',l,full?'district-all':'district');
+ if(!v._visualEditing&&!v.site_settings?.empty_media?.district_officials&&!items.some(x=>isDistrictOfficial(x)&&!x.deleted_at&&(full||districtOfficialPositions.some(p=>resolvePosition([x],p)))))return '';
+ return `<section id="district-officials" class="sv-people-panel sv-district-people${full?' sv-wrap':''}">${heading(get(v,'district_officials_heading',l)||tr(l,'जिल्हा व तालुका स्तरावरील अधिकारी','District & Taluka Officials'))}${cards}</section>`;
 }
 function leaderColumns(v,items,l){
  const schemes=[['individual','वैयक्तिक लाभाच्या योजना','Individual benefit schemes','users'],['public','सार्वजनिक विकासाच्या योजना','Public development schemes','document']];
@@ -76,7 +85,8 @@ function leaderColumns(v,items,l){
  const weatherUrl=safeLink(s.weather_embed_url||'');
  const main=`
    <section class="sv-people-panel">${heading(get(v,'leaders_heading',l)||label('leaders',l))}${peopleCards(v,items,'leaders',l)}</section>
-   <section class="sv-people-panel">${heading(get(v,'officials_heading',l)||tr(l,'ग्रामपंचायत पदाधिकारी आणि कर्मचारी','Panchayat Officials and Staff'))}${peopleCards(v,items,'officials',l)}<div class="sv-center">${pill(v,'staff',l)}</div></section>
+   ${districtPeoplePanel(v,items,l)}
+   <section class="sv-people-panel">${heading(get(v,'officials_heading',l)||tr(l,'ग्रामपंचायत पदाधिकारी आणि कर्मचारी','Panchayat Officials and Staff'))}${peopleCards(v,items,'officials',l,'home')}<div class="sv-center">${pill(v,'staff',l)}</div></section>
   `;
  const side=`
    <section class="sv-info-box sv-schemes-box">${heading('♜ '+(get(v,'schemes_heading',l)||tr(l,'शासकीय योजना','Government Schemes')))}<div class="sv-info-rows">${schemes.map(([key,mr,en,ico])=>`<a href="${linkFor(v,'schemes')}?schemeTab=${key}"><span class="sv-info-symbol" aria-hidden="true">${icon(ico)}</span><strong>${esc(tr(l,mr,en))}</strong><span class="sv-arrow" aria-hidden="true">›</span></a>`).join('')}</div><div class="sv-center">${pill(v,'schemes',l)}</div></section>

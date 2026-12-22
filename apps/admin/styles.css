@@ -2072,3 +2072,6 @@ body{background:#f5f8fc;color:#243a50;font-family:'Mukta','Noto Sans Devanagari'
 .gx-visual-quick .gx-visibility-row button:first-child{min-width:100px}
 .gx-visual-note{flex:none}
 @media(max-width:820px){.gx-visual{height:auto;min-height:100dvh}.gx-visual-body{display:grid;grid-template-columns:1fr;flex:none;height:auto}.gx-visual-top{position:static}.gx-visual-top h1{flex:1 1 150px}.gx-visual-preview{height:75dvh;min-height:400px}.gx-visual-panel{height:85dvh;min-height:500px;scroll-margin-top:8px}.gx-preview-selection button{min-height:44px}.gx-visual-quick>button{min-height:44px}}
+
+/* District officials use the original village card treatment. */
+.sv-site .sv-profile-district .sv-profile small{background:#2860e8;color:white;border-radius:30px;padding:8px 12px;width:100%;margin-top:5px}

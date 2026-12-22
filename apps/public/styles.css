@@ -1930,3 +1930,6 @@ body{background:#f5f8fc;color:#243a50;font-family:'Mukta','Noto Sans Devanagari'
 .sv-site .sv-news-detail-image:not(:has(img)){padding-top:12px}
 .sv-site .sv-news-detail-image:not(:has(img)) .sv-news-date-ribbon{position:static;display:inline-block}
 .sv-site :is(.sv-news-cards,.sv-project-grid,.sv-news-main-grid)>.sv-empty,.sv-site .sv-news-main-grid>.sv-news-empty{grid-column:1/-1}
+
+/* District officials use the original village card treatment. */
+.sv-site .sv-profile-district .sv-profile small{background:#2860e8;color:white;border-radius:30px;padding:8px 12px;width:100%;margin-top:5px}

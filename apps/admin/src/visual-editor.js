@@ -1,7 +1,7 @@
-import {specsFor} from './section-visibility.js?v=6.11.4-clean-media';
+import {specsFor} from './section-visibility.js?v=6.11.6-officials';
 import {api,villageById,getSiteDraft,withVillageDraft} from './data.js?v=6.11.0-oneclick';
-import {loadChecklistRows} from './admin-checklist.js?v=2';
-import {quickChecklist,pageForPath,isAllowedEditorPath,userContentKinds} from './oneclick.js?v=1';
+import {loadChecklistRows} from './admin-checklist.js?v=3';
+import {quickChecklist,pageForPath,isAllowedEditorPath,userContentKinds} from './oneclick.js?v=2';
 import {esc} from './utils.js?v=6.9.3';
 const pages=[['home','मुख्यपृष्ठ'],['about','गावाबद्दल'],['services','लोकसेवा'],['schemes','योजना'],['beneficiaries','लाभार्थी'],['projects','विकासकामे'],['news','बातम्या'],['notices','सूचना'],['gallery','गॅलरी'],['contact','संपर्क'],['leaders','मंत्री'],['staff','पदाधिकारी'],['facilities','सुविधा']];
 const settings=(p,part='')=>p+'?view=settings'+(part?'&part='+part:'');
