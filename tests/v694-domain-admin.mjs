@@ -22,5 +22,6 @@ r=await invoke('register');assert.equal(r.statusCode,200);assert.equal(records[0
 branch='preview';r=await invoke('check');assert.equal(r.body.active,false);branch=null;verified=false;r=await invoke('check');assert.equal(r.body.active,false);
 verified=true;r=await invoke('check');assert.equal(r.body.active,true);assert.equal(records[0].status,'active');assert.match(r.body.message,/https:\/\/ramngra.vercel.app\//);
 assert.equal(calls.some(x=>x[1].includes('/config')),false);
+const prior=records[0].verified_at;verified=false;r=await invoke('check');assert.equal(r.body.active,true);assert.equal(records[0].verified_at,prior);verified=true;
 r=await invoke('remove');assert.equal(r.statusCode,200);assert.equal(records.length,0);
 console.log('PASS: super-admin gate, reserved hostname rejection, Vercel registration, production verification, activation and removal (mock services).');

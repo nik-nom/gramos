@@ -3,7 +3,7 @@ import {attachDraftRecovery,attachVoiceTyping,attachCropControls} from './onecli
 import {mountVisual,embeddedEditor} from './visual-editor.js?v=6.11.6-officials';
 import {api,accessRole,getSession} from './data.js?v=6.11.0-oneclick';
 const renderPublic=async(...args)=>(await import('./public.js?v=6.11.6-officials')).renderPublic(...args);
-import {renderAdmin,submitAdminForm,adminAction,imageUpload,documentUpload,excelUpload} from './admin.js?v=6.11.6-officials';
+import {renderAdmin,submitAdminForm,adminAction,imageUpload,documentUpload,excelUpload} from './admin.js?v=6.11.7-user';
 import {previewCSV} from './admin-experience.js?v=6.9.3';
 import {esc,notif} from './utils.js?v=6.9.3';
 
@@ -468,7 +468,7 @@ app.addEventListener('change',async e=>{
 
 app.addEventListener('submit',async e=>{
  const form=e.target;
- if(!['batchPhotoForm','simpleValueForm','placeholderSettingsForm','sectionVisibilityForm','sectionTextForm','limitedPeopleForm','domainForm','googleVerifyForm','grantSuperAdminForm','navbarBrandingForm','homeForm','footerForm','seoSettingsForm','contactSettingsForm','loginForm','recoverPasswordForm','setPasswordForm','settingsForm','aboutSettingsForm','serviceSettingsForm','projectSettingsForm','schemeSettingsForm','beneficiarySettingsForm','noticeSettingsForm','newsSettingsForm','gallerySettingsForm','createVillageForm','createStaffLoginForm','clientRecordForm','leadershipForm','contentForm','staffAccessForm','visitorForm'].includes(form.dataset.form||form.id))return;
+ if(!['userPhotoForm','userGalleryForm','userFactForm','userAboutTextForm','userVillageForm','batchPhotoForm','simpleValueForm','placeholderSettingsForm','sectionVisibilityForm','sectionTextForm','limitedPeopleForm','domainForm','googleVerifyForm','grantSuperAdminForm','navbarBrandingForm','homeForm','footerForm','seoSettingsForm','contactSettingsForm','loginForm','recoverPasswordForm','setPasswordForm','settingsForm','aboutSettingsForm','serviceSettingsForm','projectSettingsForm','schemeSettingsForm','beneficiarySettingsForm','noticeSettingsForm','newsSettingsForm','gallerySettingsForm','createVillageForm','createStaffLoginForm','clientRecordForm','leadershipForm','contentForm','staffAccessForm','visitorForm'].includes(form.dataset.form||form.id))return;
  e.preventDefault();
  if(form.querySelector('[data-upload-failed="true"]')){notif('फोटो अपलोड अयशस्वी. पुन्हा फोटो निवडा किंवा फोटो काढा.',true);return;}
  if(form.querySelector('[data-uploading="true"]')){notif('Image upload is still in progress. Save after it finishes.',true);return;}

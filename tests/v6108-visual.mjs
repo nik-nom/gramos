@@ -36,13 +36,13 @@ const full={admin:false,ids:[v.id],editorIds:[v.id]},limited={admin:false,ids:[v
 const admin=await renderAdmin([...base,'visual'],'mr',full,user);
 assert.match(admin,/data-visual-preview/);assert.match(admin,/data-visual-edit/);assert.match(admin,/pages\/custom-page/);assert.match(admin,/main-settings/);
 const scoped=await renderAdmin([...base,'visual'],'mr',limited,user);
-assert.match(scoped,/data-restricted="true"/);assert.doesNotMatch(scoped,/pages\/custom-page|main-settings|value="services"/);
-assert.match(await renderAdmin([...base,'settings'],'mr',limited,user),/आपले काम निवडा/);
-assert.match(await renderAdmin([...base,'content','leaders'],'mr',limited,user),/data-form="limitedPeopleForm"/);
+assert.match(scoped,/gx-user-editor/);assert.doesNotMatch(scoped,/pages\/custom-page|main-settings|value="services"/);
+assert.match(await renderAdmin([...base,'settings'],'mr',limited,user),/काय बदलायचे आहे/);
+assert.match(await renderAdmin([...base,'photos'],'mr',limited,user),/userPhotoForm/);
 assert.doesNotMatch(await renderAdmin([...base,'content','leaders'],'mr',limited,user),/name="subtitle_mr"|name="status"/);
 assert.match(await renderAdmin([...base,'visual'],'mr',reviewer,user),/read-only complaint reviewer/);
 assert.match(await renderAdmin([...base,'placeholders'],'mr',full,user),/placeholderSettingsForm/);
 assert.match(await renderAdmin([...base,'main-settings'],'mr',full,user),/मुख्य सेटिंग्ज/);
-await assert.rejects(submitAdminForm({id:'settingsForm',dataset:{id:v.id}},[...base,'settings'],limited,()=>{},()=>{}),/cannot edit/);
-await assert.rejects(submitAdminForm({id:'contentForm',dataset:{id:v.id,kind:'services'}},[...base,'content','services'],limited,()=>{},()=>{}),/cannot edit/);
+await assert.rejects(submitAdminForm({id:'settingsForm',dataset:{id:v.id}},[...base,'settings'],limited,()=>{},()=>{}),/cannot edit|Access denied/);
+await assert.rejects(submitAdminForm({id:'contentForm',dataset:{id:v.id,kind:'services'}},[...base,'content','services'],limited,()=>{},()=>{}),/cannot edit|Access denied/);
 console.log('PASS: original and hidden gallery, real photos, public and admin people, news, projects, optional checklist, all visual roles, direct URL and form guards (mock data)');

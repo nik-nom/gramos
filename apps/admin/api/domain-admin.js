@@ -95,6 +95,7 @@ export default async function handler(req,res){
     // Fail closed: provider must positively confirm project ownership AND working DNS.
     const owns=membership?.name===hostname&&membership?.verified===true&&!membership.redirect&&!membership.gitBranch&&!membership.customEnvironmentId;
     const dnsReady=managed?owns:dns?.misconfigured===false;
+    if(record[0]?.status==='active'&&(!owns||!dnsReady))return json(res,200,{active:true,dnsReady,ownershipVerified:owns,message:'Existing domain assignment retained. DNS or Vercel verification needs attention; no binding was changed.',domains:await domains(c,villageId)});
     const checked=new Date().toISOString();
     await supabase(c,`/rest/v1/village_domains?hostname=eq.${encodeURIComponent(hostname)}&village_id=eq.${villageId}`,{method:'PATCH',body:{last_checked_at:checked,verified_at:owns&&dnsReady?checked:null,vercel_details:{apexDomain:membership?.apexName||null,dnsReady,vercelVerified:owns,verification:Array.isArray(membership?.verification)?membership.verification:[],recommendedCNAME:dns?.recommendedCNAME||null,recommendedIPv4:dns?.recommendedIPv4||null}}});
     if(!owns||!dnsReady)return json(res,200,{active:false,message:'Domain is still pending. Follow Vercel DNS / ownership instructions, then retry.',dnsReady,ownershipVerified:owns,domains:await domains(c,villageId)});

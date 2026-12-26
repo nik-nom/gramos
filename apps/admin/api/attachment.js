@@ -17,7 +17,7 @@ export default async function handler(req,res){
    const sub=submissions[0];if(!sub?.attachment_path)return json(res,404,{error:'Attachment not found'});
    const [platform,member]=await Promise.all([
       read(url,key,`platform_admins?user_id=eq.${user.id}&select=user_id&limit=1`),
-      read(url,key,`village_members?user_id=eq.${user.id}&village_id=eq.${sub.village_id}&role=in.(owner,editor,reviewer)&select=user_id,role&limit=1`)
+      read(url,key,`village_members?user_id=eq.${user.id}&village_id=eq.${sub.village_id}&role=in.(owner,editor,reviewer,content_editor)&select=user_id,role&limit=1`)
    ]);
    if(!platform.length&&!member.length)return json(res,403,{error:'Not authorized for this village'});
    const path=sub.attachment_path;

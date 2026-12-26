@@ -36,11 +36,12 @@ export default async function handler(req,res){
     if(!['general','complaint','suggestion','request'].includes(subject)||name.length<2||name.length>100||!/^\S+@\S+\.\S+$/.test(email)||email.length>254||message.length<10||message.length>2000)return json(res,400,{error:'Check your name, email and message length'});
     if(b.attachment && typeof b.attachment!=='object')return json(res,400,{error:'Invalid attachment'});
     const attachment=validatedImage(b.attachment);
-    const registeredDomains=await rest(e,'village_domains',`?village_id=eq.${b.village_id}&status=eq.active&verified_at=not.is.null&select=hostname`);
-    const allowedHosts=[process.env.SITE_URL,process.env.VERCEL_URL&&`https://${process.env.VERCEL_URL}`,'gramos-public.vercel.app',...registeredDomains.map(d=>d.hostname)]
-       .filter(Boolean).map(v=>{try{return new URL(v).hostname.toLowerCase()}catch{return String(v).trim().toLowerCase()}});
-    const currentHost=String(req.headers.host||'').toLowerCase().split(':')[0];
-    if(!allowedHosts.includes(currentHost))return json(res,403,{error:'This hostname has not been assigned to the village'});
+    const currentHost=String(req.headers.host||'').toLowerCase();
+    if(!currentHost.includes('.')||currentHost.length>253||!currentHost.split('.').every(x=>/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(x)))return json(res,403,{error:'Invalid hostname'});
+    const registeredDomains=await rest(e,'village_domains',`?hostname=eq.${encodeURIComponent(currentHost)}&status=eq.active&verified_at=not.is.null&select=hostname,village_id`);
+    const bound=registeredDomains.find(d=>d.hostname===currentHost);
+    const shared=['gramos-public.vercel.app',process.env.PUBLIC_SHARED_HOST,process.env.VERCEL_URL,process.env.VERCEL_BRANCH_URL].filter(Boolean).map(x=>x.trim().toLowerCase());
+    if(bound?bound.village_id!==b.village_id:!shared.includes(currentHost))return json(res,403,{error:'This hostname has not been assigned to the village'});
     // CAPTCHA is deliberately optional in GramOS v4.9. Default is a normal form.
     if(process.env.GRAMOS_FORM_CAPTCHA_ENABLED==='true'){
       if(!e.turnstile||typeof b.turnstile_token!=='string'||!b.turnstile_token)

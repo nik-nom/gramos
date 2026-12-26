@@ -9,7 +9,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function finish(res,code,body,type='text/html; charset=utf-8'){
  res.statusCode=code;res.setHeader('Content-Type',type);res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');if(code!==200)res.setHeader('X-Robots-Tag','noindex,nofollow');return res.end(body);
 }
-function hostOf(req){const h=String(req.headers?.host||'').toLowerCase();return /^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/.test(h)&&!h.includes('..')&&h.length<=253?h:'';}
+const validHost=h=>typeof h==='string'&&h.length<=253&&h.includes('.')&&h.split('.').every(x=>/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(x));
+function hostOf(req){const h=String(req.headers?.host||'').toLowerCase();return validHost(h)?h:'';}
 // A Vercel production URL can be a village's own active domain, not a shared host.
 const defaultSharedHost='gramos-public.vercel.app';
 function shared(h){return [defaultSharedHost,process.env.PUBLIC_SHARED_HOST,process.env.VERCEL_URL,process.env.VERCEL_BRANCH_URL].filter(Boolean).map(x=>x.trim().toLowerCase()).includes(h);}
@@ -40,7 +41,7 @@ export default async function handler(req,res){
   if(path==='/robots.txt')return finish(res,200,`User-agent: *\n${bound?'Allow: /\nDisallow: /api/\nSitemap: https://'+h+'/sitemap.xml':'Disallow: /\nAllow: /v/'}\n`,'text/plain; charset=utf-8');
   if(path==='/sitemap.xml'){
    if(!bound)return pageError(res,404);
-   const articles=await dbRows('content_items','slug,status,title_mr,title_en,body_mr,body_en,image_url',{village_id:'eq.'+village.id,kind:'eq.news',status:'eq.published'},opts);
+   const articles=await dbRows('content_items','slug,status,title_mr,title_en,body_mr,body_en,image_url',{village_id:'eq.'+village.id,kind:'eq.news',status:'eq.published',deleted_at:'is.null'},opts);
    const urls=PAGES.map(p=>resolveSEO(village,p,{origin:'https://'+h,domainRoot:true})).concat(articles.filter(a=>slugOK(a.slug)).map(a=>resolveSEO(village,'news',{origin:'https://'+h,domainRoot:true,article:a}))).filter(m=>!m.robots.startsWith('noindex')).map(m=>`<url><loc>${esc(m.canonical)}</loc></url>`).join('');
    return finish(res,200,req.method==='HEAD'?'':`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`,'application/xml; charset=utf-8');
   }
@@ -53,7 +54,7 @@ export default async function handler(req,res){
   if(bound&&path.startsWith('/v/')){const q=new URLSearchParams(u.search);q.delete('gramosPath');q.delete('preview');res.setHeader('Location',cleanPath(path,bound)+(q.size?'?'+q:''));return finish(res,302,'');}
   if(!bound){
    const domains=await dbRows('village_domains','hostname,village_id,status,verified_at',{village_id:'eq.'+village.id,status:'eq.active'},opts).catch(()=>[]);
-   const d=domains.find(x=>x.village_id===village.id&&x.status==='active'&&x.verified_at&&typeof x.hostname==='string'&&/^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/.test(x.hostname)&&x.hostname.includes('.')&&!x.hostname.includes('..')&&x.hostname!==defaultSharedHost&&x.hostname!==h);
+   const d=domains.find(x=>x.village_id===village.id&&x.status==='active'&&x.verified_at&&validHost(x.hostname)&&x.hostname!==defaultSharedHost&&x.hostname!==h);
    if(d){const q=new URLSearchParams(u.search);q.delete('gramosPath');q.delete('preview');res.setHeader('Location','https://'+d.hostname+cleanPath(path,r.slug)+(q.size?'?'+q:''));return finish(res,302,'');}
   }
   const m=resolveSEO(village,r.page,{origin:'https://'+h,domainRoot:!!bound,article});

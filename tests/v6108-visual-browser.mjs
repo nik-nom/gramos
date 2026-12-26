@@ -37,13 +37,13 @@ try{
   const page=await context.newPage();
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(origin+'/admin/villages/'+id+'/visual');
+  if(principal==='editor'){
   await page.locator('.gx-visual').waitFor({timeout:15000});
   const preview=page.frameLocator('[data-visual-preview]');
   const editor=page.frameLocator('[data-visual-edit]');
   await preview.locator('.sv-site').waitFor();
   await preview.locator('[data-gx-visual-marked]').first().waitFor();
   assert.equal(await preview.locator('.gx-visual-marker,.gx-visual-visibility').count(),0);
-  if(principal==='editor'){
    await preview.locator('.sv-welcome h1').click();
    await editor.locator('#homeForm').waitFor();
    const frame=page.locator('[data-visual-preview]');
@@ -85,13 +85,12 @@ try{
    await page.locator('#placeholderSettingsForm').waitFor();
    assert.equal(await page.locator('[name=gallery_development]').isChecked(),false);
   }else{
-   assert.equal(await page.locator('[data-visual-page] option').count(),5);
-   assert.equal(await preview.locator('.sv-header[data-gx-visual-marked]').count(),0);
-   await page.locator('[data-visual-quick]').getByRole('button',{name:'पदाधिकारी',exact:true}).click();
-   await editor.locator('form[data-form=limitedPeopleForm]').first().waitFor();
-   assert.equal(await editor.locator('form[data-form=limitedPeopleForm] input[name=subtitle_mr]').count(),0);
+   await page.locator('.gx-user-editor').waitFor();
+   await page.goto(origin+'/admin/villages/'+id+'/photos?kind=officials');
+   await page.locator('form[data-form=userPhotoForm]').first().waitFor();
+   assert.equal(await page.locator('form[data-form=userPhotoForm] input[name=title_mr]').count(),0);
    await page.goto(origin+'/admin/villages/'+id+'/settings');
-   await page.getByRole('heading',{name:'आपले काम निवडा'}).waitFor();
+   await page.getByRole('heading',{name:'काय बदलायचे आहे?'}).waitFor();
    assert.equal(await page.locator('#settingsForm').count(),0);
   }
   assert.deepEqual(errors,[]);console.log('PASS visual browser:',principal);

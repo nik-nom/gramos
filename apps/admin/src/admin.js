@@ -1,3 +1,4 @@
+import {isVillageUser,renderUserEditor,submitUserEditor} from './user-editor.js?v=6.11.7-user';
 import {specsFor,visibilityPages,validMode,sectionMode,placeholderEnabled} from './section-visibility.js?v=6.11.6-officials';
 import {factSlots,facilitySlots,photoRequired,photoTypes,ordered,movePosition,nextLabel} from './simple-sections.js?v=6.11.4-clean-media';
 import {visualWorkspace} from './visual-editor.js?v=6.11.6-officials';
@@ -19,7 +20,7 @@ import {referenceLeaderCards} from './demo.js?v=6.9.3';
 import {SOCIAL_FIELDS,validateSocialSettings} from './social.js?v=6.9.3';
 import {platformLegalNotice} from './branding.js?v=6.9.3';
 import {PAGE_TARGETS,ELEMENT_TYPES,validPageTarget} from './page-elements.js?v=6.11.4-clean-media';
-import {newVillagePage,clientsPage,staffPage,createVillageWithClient,saveClientRecord,createStaffLogin,exportClients} from './client-admin.js?v=6.11.6-officials';
+import {newVillagePage,clientsPage,staffPage,createVillageWithClient,saveClientRecord,createStaffLogin,exportClients} from './client-admin.js?v=6.11.7-user';
 import {recentAdminActivity,csvImportPage,downloadCSVTemplate,commitCSVImport} from './admin-experience.js?v=6.9.3';
 import {CSV_KINDS} from './admin-csv.mjs?v=6.9.3';
 
@@ -54,23 +55,11 @@ export async function renderAdmin(route,lang,role,user){
  const village=await villageById(vId);
  if(!village || (!role.admin && !role.ids.includes(vId))) return `${adminHead(lang)}<main class="admin-shell container"><h2>Village not accessible</h2><a href="/admin">← Dashboard</a></main>`;
  const section=route[3]||'visual',kind=route[4]||'news';
- const limited=!role.admin&&!role.editorIds?.includes(vId)&&role.contentEditorIds?.includes(vId);
- if(section==='visual'&&(role.admin||role.editorIds?.includes(vId)||limited)){
-  const custom=limited?[]:await call(api.from('content_items').select('id,slug,title_mr,title_en').eq('village_id',vId).eq('kind','pages').is('deleted_at',null));
-  return visualWorkspace(village,custom,Boolean(limited));
- }
- if(limited){
-  const base='/admin/villages/'+esc(vId);
-  const top=adminHead(lang)+'<main class="admin-shell admin-content container"><a class="button-lite" href="'+base+'/visual">← वेबसाइट संपादित करा</a>';
-  if(section==='content'&&['leaders','officials'].includes(kind)){
-   const rows=await call(api.from('content_items').select('*').eq('village_id',vId).eq('kind',kind));
-   return top+limitedPeople(village,rows,kind,lang)+'</main>';
-  }
-  if(section==='content'&&['news','gallery'].includes(kind)){
-   const rows=await call(api.from('content_items').select('*').eq('village_id',vId).eq('kind',kind).order('sort_order'));
-   return top+await contentEditor(village,rows.filter(x=>!x.deleted_at),kind,lang)+'</main>';
-  }
-  return top+'<h1>आपले काम निवडा</h1><p>मंत्री, पदाधिकारी, बातम्या व फोटो गॅलरी.</p><a class="btn btn-dark" href="'+base+'/visual">वेबसाइट संपादन सुरू करा</a></main>';
+ const limited=isVillageUser(role,vId);
+ if(limited){const p=new URLSearchParams(location.search);let target=section;if(section==='content')target='visual';return adminHead(lang)+'<main class="admin-shell admin-content container gx-user-editor">'+await renderUserEditor(village,target,p,v=>inbox(v,lang,true))+'</main>';}
+ if(section==='visual'&&(role.admin||role.editorIds?.includes(vId))){
+  const custom=await call(api.from('content_items').select('id,slug,title_mr,title_en').eq('village_id',vId).eq('kind','pages').is('deleted_at',null));
+  return visualWorkspace(village,custom,false);
  }
  const reviewerOnly=!role.admin && !role.editorIds?.includes(vId);
  if(reviewerOnly&&section!=='submissions')return `${adminHead(lang)}<div class="admin-layout"><aside class="admin-sidebar"><a class="sidebar-back" href="/admin">← All villages</a><a href="/admin/villages/${esc(vId)}/submissions">${icon('mail')} Visitor inbox</a></aside><main class="admin-content"><p class="admin-blue-note">Your role is read-only complaint reviewer. Open the inbox to view assigned village submissions.</p></main></div>`;
@@ -627,7 +616,7 @@ async function contentEditor(v,items,kind,lang){
 }
 async function membersEditor(v,lang){
  const list=await call(api.from('village_members').select('user_id,role').eq('village_id',v.id));
- return `<div class="admin-page-top"><div><p class="eyebrow">ACCESS / STAFF</p><h1>Users & permissions / वापरकर्ता परवानग्या</h1><a class="btn btn-dark" href="/admin/staff">+ Create Admin / User with email and password</a><p>Advanced: you may add an existing Supabase Auth user by their User ID. Reviewers can read complaints, but cannot edit website content.</p></div></div><section class="admin-panel"><h2>Assigned accounts</h2>${list.length?list.map(m=>`<div class="village-admin-row"><code>${esc(m.user_id)}</code> ${esc(m.role)} <button class="button-lite" data-action="remove-member" data-id="${esc(m.user_id)}">Remove</button></div>`).join(''):'No staff accounts assigned yet.'}</section><section class="admin-panel form-panel"><h2>Add staff member</h2><form id="staffAccessForm" data-id="${esc(v.id)}" class="stacked-form">${field('user_id','Supabase Auth User ID (UUID)','',{required:true})}<label class="field"><span>Permission</span><select name="staff_role"><option value="reviewer">Reviewer — view complaints only</option><option value="content_editor">User — officials, news, gallery only</option><option value="editor">Admin — edit village and view complaints; no users or village removal</option></select></label><button class="btn btn-dark" type="submit">Add account</button></form><p class="small-muted">Create/invite the person under Supabase Authentication → Users first. Never share their password. Only platform administrators manage staff roles.</p></section>`;
+ return `<div class="admin-page-top"><div><p class="eyebrow">ACCESS / STAFF</p><h1>Users & permissions / वापरकर्ता परवानग्या</h1><a class="btn btn-dark" href="/admin/staff">+ Create Admin / User with email and password</a><p>Advanced: you may add an existing Supabase Auth user by their User ID. Reviewers can read complaints, but cannot edit website content.</p></div></div><section class="admin-panel"><h2>Assigned accounts</h2>${list.length?list.map(m=>`<div class="village-admin-row"><code>${esc(m.user_id)}</code> ${esc(m.role)} <button class="button-lite" data-action="remove-member" data-id="${esc(m.user_id)}">Remove</button></div>`).join(''):'No staff accounts assigned yet.'}</section><section class="admin-panel form-panel"><h2>Add staff member</h2><form id="staffAccessForm" data-id="${esc(v.id)}" class="stacked-form">${field('user_id','Supabase Auth User ID (UUID)','',{required:true})}<label class="field"><span>Permission</span><select name="staff_role"><option value="reviewer">Reviewer — view complaints only</option><option value="content_editor">Gram Panchayat User — photos, About, Contact; read forms</option><option value="editor">Admin — edit village and view complaints; no users or village removal</option></select></label><button class="btn btn-dark" type="submit">Add account</button></form><p class="small-muted">Create/invite the person under Supabase Authentication → Users first. Never share their password. Only platform administrators manage staff roles.</p></section>`;
 }
 async function inbox(v,lang,readOnly=false){
  const params=new URLSearchParams(location.search), base=`/admin/villages/${esc(v.id)}/submissions`;
@@ -754,7 +743,8 @@ async function saveLeadership(form,route,rerender){
 }
 export async function submitAdminForm(form,route,role,navigate,rerender){
  if(!api) throw new Error('Supabase is not configured');
- const limitedAllowed=role.contentEditorIds?.includes(route[2])&&form.dataset.id===route[2]&&route[3]==='content'&&((form.dataset.form==='limitedPeopleForm'&&['leaders','officials'].includes(route[4]))||(form.id==='contentForm'&&form.dataset.kind===route[4]&&['news','gallery'].includes(route[4]))||(form.id==='batchPhotoForm'&&form.dataset.kind==='gallery'&&route[4]==='gallery'));
+ if(isVillageUser(role,route[2]))return submitUserEditor(form,route,rerender);
+ const limitedAllowed=false;
  if(!limitedAllowed && form.id!=='loginForm' && form.id!=='recoverPasswordForm' && form.id!=='setPasswordForm' && form.id!=='createVillageForm' && form.id!=='createStaffLoginForm' && form.id!=='grantSuperAdminForm' && !role.admin && !role.editorIds?.includes(form.dataset.id))throw new Error('Your account cannot edit this village.');
  const fd=new FormData(form); const get=k=>String(fd.get(k)||'').trim();
  const asDraft=form.dataset?.saveMode==='draft';
@@ -1129,11 +1119,7 @@ export async function submitAdminForm(form,route,role,navigate,rerender){
 }
 export async function adminAction(button,route,role,navigate,rerender){
  const action=button.dataset.action, itemId=button.dataset.id,next=button.dataset.next;
- if(!role.admin&&!role.editorIds?.includes(route[2])&&role.contentEditorIds?.includes(route[2])&&['item-status','carousel-order','simple-order','delete-item','restore-item'].includes(action)){
-   if(route[3]!=='content'||!['news','gallery'].includes(route[4]))throw Error('Access denied');
-   const item=await call(api.from('content_items').select('id').eq('id',itemId).eq('village_id',route[2]).eq('kind',route[4]).maybeSingle());
-   if(!item)throw Error('Record not found');
- }
+ if(isVillageUser(role,route[2])&&!['view-attachment','refresh-inbox','logout'].includes(action))throw Error('Access denied');
 
  if(action==='copy-seo-link'){try{await navigator.clipboard.writeText(button.dataset.url);notif('Link copied');}catch{notif('Select and copy the link in the field.');}return true;}
  if(action==='domain-test'){if(!role.admin)throw new Error('Only Super Admin can test the connection.');const result=await domainRequest(itemId,'connection');notif(result.message||'Connection checked');return true;}
