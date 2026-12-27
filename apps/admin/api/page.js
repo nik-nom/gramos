@@ -1,6 +1,7 @@
 import {readFile} from 'node:fs/promises';
 const template=new URL('../index.html',import.meta.url);
 export default async function handler(req,res){
+ res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()');
  if(!['GET','HEAD'].includes(req.method)){res.statusCode=405;return res.end('Method not allowed');}
  const url=new URL(req.url||'/', 'https://admin.invalid');
  const preview=url.searchParams.get('preview')==='1'||req.query?.preview==='1';

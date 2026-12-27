@@ -1,7 +1,7 @@
 import {isVillageUser,renderUserEditor,submitUserEditor} from './user-editor.js?v=6.11.7-user';
 import {specsFor,visibilityPages,validMode,sectionMode,placeholderEnabled} from './section-visibility.js?v=6.11.6-officials';
 import {factSlots,facilitySlots,photoRequired,photoTypes,ordered,movePosition,nextLabel} from './simple-sections.js?v=6.11.4-clean-media';
-import {visualWorkspace} from './visual-editor.js?v=6.11.6-officials';
+import {visualWorkspace} from './visual-editor.js?v=6.11.8-save';
 import {requestDomain} from './domain-request.mjs?v=6.9.6';
 import {renderDNSRecords,parseDomainInput} from './domain-setup.mjs?v=6.10.4';
 import {parseGoogleVerification} from './google-setup.mjs?v=6.9.5';
@@ -814,7 +814,7 @@ export async function submitAdminForm(form,route,role,navigate,rerender){
  }
  if(form.id==='placeholderSettingsForm'){
    if(form.dataset.id!==route[2]||(!role.admin&&!role.editorIds?.includes(route[2])))throw Error('Access denied');
-   if(!asDraft&&!confirm('Publish visibility and any other saved website settings drafts?'))return;
+   if(!asDraft&&!confirm('Publish visibility and any other saved website settings drafts?'))return false;
    const modes=Object.fromEntries(emptyMediaOptions.map(([k])=>[k,!fd.has('hide_all')&&fd.has(k)]));
    await saveSiteDraft(route[2],{site_settings:{empty_media:modes}});
    if(!asDraft)await publishSiteDraft(route[2]);
@@ -824,7 +824,7 @@ export async function submitAdminForm(form,route,role,navigate,rerender){
    if(!role.admin||form.dataset.id!==route[2])throw Error('Only Super Admin can assign staff.');
    const user_id=get('user_id'),staffRole=get('staff_role');
    if(!/^[0-9a-f-]{36}$/i.test(user_id)||!['editor','reviewer','content_editor'].includes(staffRole))throw Error('Invalid staff assignment');
-   if(!confirm('Assign or replace this account’s village permission?'))return;
+   if(!confirm('Assign or replace this account’s village permission?'))return false;
    await call(api.from('village_members').upsert({village_id:route[2],user_id,role:staffRole},{onConflict:'village_id,user_id'}));
    notif('Staff permission saved');rerender();return;
  }
@@ -872,7 +872,7 @@ export async function submitAdminForm(form,route,role,navigate,rerender){
  if(form.id==='grantSuperAdminForm'){
    if(!role.admin)throw new Error('Only Super Admin can grant this role.');
    const user_id=get('user_id');if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(user_id))throw new Error('Enter the Supabase Auth user ID.');
-   if(!confirm('Grant full Super Admin permissions to this existing Auth user?'))return;
+   if(!confirm('Grant full Super Admin permissions to this existing Auth user?'))return false;
    await call(api.rpc('gramos_grant_super_admin',{p_user_id:user_id}));notif('Super Admin added');rerender();return;
  }
  if(form.id==='createVillageForm'){

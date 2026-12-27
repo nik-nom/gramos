@@ -2086,3 +2086,27 @@ body{background:#f5f8fc;color:#243a50;font-family:'Mukta','Noto Sans Devanagari'
 .gx-user-choice{padding:24px;text-decoration:none;color:inherit;min-height:150px}
 .gx-user-choice:hover,.gx-user-choice:focus-visible{outline:2px solid #135f99}
 .gx-user-form .field input,.gx-user-form .field textarea,.gx-user-form .field select{width:100%;max-width:100%}
+
+/* v6.11.8 — admin-only save safety and Marathi dictation. */
+.gx-save-state,.gx-visual-save-state{display:inline-flex;align-items:center;gap:.35rem;width:fit-content;max-width:100%;padding:.35rem .65rem;border-radius:6px;background:#eef2f6;color:#475569;font-size:.82rem;font-weight:650;line-height:1.45;}
+.gx-save-state[data-state=dirty],.gx-visual-save-state[data-state=dirty]{background:#fff4d6;color:#865900;}
+.gx-save-state[data-state=error],.gx-visual-save-state[data-state=error],.gx-save-blocked{background:#fff0ef;color:#9b2222;}
+.gx-save-state[data-state=busy],.gx-visual-save-state[data-state=busy]{background:#e3efff;color:#174779;}
+.gx-save-state[data-state=saved]{background:#e8f7ed;color:#17633a;}
+.gx-save-blocked{position:sticky;top:0;z-index:10;padding:.75rem 1rem;border:1px solid #f0b3ae;border-radius:8px;}
+.gx-leave-dialog{width:min(94vw,520px);max-height:90vh;overflow:auto;padding:1.35rem;border:1px solid #d6e0e8;border-radius:15px;color:#20354a;background:#fff;box-shadow:0 18px 55px #17385933;}
+.gx-leave-dialog::backdrop{background:#152b435c;}
+.gx-leave-dialog h2{margin:0 0 .5rem;font-size:1.25rem;}
+.gx-leave-dialog p{margin:.7rem 0;line-height:1.5;}
+.gx-leave-dialog ul{max-height:30vh;overflow:auto;margin:.8rem 0;padding-left:1.6rem;}
+.gx-leave-actions{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:flex-end;}
+.gx-leave-actions button{min-height:44px;padding:.65rem .9rem;}
+.gx-discard{color:#9b2222;}
+.gx-voice-row{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem;margin:.3rem 0 .6rem;}
+.gx-voice-row .gx-one-voice{width:auto;min-height:40px;white-space:nowrap;margin:0;}
+.gx-voice-row .gx-one-voice[aria-pressed=true]{background:#b52e35;color:#fff;border-color:#b52e35;}
+.gx-voice-status{font-size:.8rem;color:#526477;line-height:1.4;}
+@media(max-width:520px){.gx-leave-actions{flex-direction:column-reverse;}.gx-leave-actions button{width:100%;}}
+
+.gx-save-state[hidden]{display:none!important;}
+.gx-simple-order .gx-save-state{flex-basis:100%;}

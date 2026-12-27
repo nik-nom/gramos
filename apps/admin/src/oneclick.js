@@ -50,21 +50,61 @@ export function attachDraftRecovery(root,accountId,storage=globalThis.sessionSto
   restore.onclick=()=>{if(prior)apply(prior.values);persist();};
   undo.onclick=()=>{if(confirm('मजकूर मागील जतन केलेल्या स्थितीत आणायचा? निवडलेले फोटो बदलणार नाहीत.')){apply(base);persist();}};
   form.addEventListener('input',persist);form.addEventListener('change',persist);
-  form.addEventListener('gramos-save-complete',()=>{try{storage.removeItem(key);}catch{}});
+  for(const event of ['gramos-save-complete','gramos-discard-changes'])form.addEventListener(event,()=>{try{storage.removeItem(key);}catch{}});
  }
+}
+// Browser speech engine is explicitly activated by the user's click. No audio
+// is sent to GramOS; the browser may process speech through its own service.
+export function voiceField(input){
+ if(input.disabled||input.readOnly||input.type==='hidden'||!['INPUT','TEXTAREA'].includes(input.tagName))return false;
+ if(input.tagName==='INPUT'&&!['text','search'].includes(input.type))return false;
+ const name=input.name||'';
+ if(/password|email|phone|url|slug|version|token|user_id|payment/i.test(name))return false;
+ return /(?:_mr|-mr)(?:$|_)/.test(name)||['name','text','value','value_mr','customer_name','gram_sevak_name'].includes(name);
+}
+export function voiceError(code){
+ return ({'not-allowed':'मायक्रोफोनची परवानगी द्या किंवा मजकूर टाइप करा.','service-not-allowed':'ब्राउझरने आवाज सेवा रोखली आहे. Chrome वापरून पहा किंवा टाइप करा.','audio-capture':'मायक्रोफोन सापडला नाही. सेटिंग्ज तपासा.','no-speech':'आवाज ऐकू आला नाही. पुन्हा बोला.','network':'आवाज सेवा उपलब्ध नाही. इंटरनेट तपासा.','language-not-supported':'मराठी आवाज ओळख या ब्राउझरमध्ये उपलब्ध नाही. टाइप करा.','aborted':'आवाज ओळख थांबवली.'})[code]||'आवाज ओळखता आला नाही. पुन्हा प्रयत्न करा किंवा टाइप करा.';
 }
 export function attachVoiceTyping(root){
  const Recognition=globalThis.SpeechRecognition||globalThis.webkitSpeechRecognition;
- if(!Recognition)return;
+ let active=null;
  for(const form of root.querySelectorAll('form')){
-  if(!draftFormAllowed(form))continue;
-  for(const input of form.querySelectorAll('input[name="title_mr"],textarea[name="body_mr"],input[name="name"],input[name$="-mr"]')){
-   if(input.disabled||input.type==='hidden')continue;
-   const b=document.createElement('button');b.type='button';b.className='button-lite gx-one-voice';b.textContent='🎙 मराठी बोला';b.setAttribute('aria-label','मराठी बोलून मजकूर लिहा');
-   input.after(b);
-   b.onclick=()=>{if(!confirm('ब्राउझरचा आवाज ओळखण्याचा पर्याय वापरायचा? मायक्रोफोन परवानगी लागू शकते.'))return;try{const rec=new Recognition();rec.lang='mr-IN';rec.interimResults=false;rec.maxAlternatives=1;b.disabled=true;rec.onresult=e=>{input.value=(input.value.trim()+' '+e.results[0][0].transcript).trim();input.dispatchEvent(new Event('input',{bubbles:true}));};rec.onend=()=>b.disabled=false;rec.onerror=()=>{b.disabled=false;b.textContent='पुन्हा प्रयत्न करा';};rec.start();}catch{b.disabled=false;}};
+  if(!form.closest('.admin-content,.gx-user-editor,.gx-embedded-editor')&&!draftFormAllowed(form))continue;
+  for(const input of form.querySelectorAll('input[name],textarea[name]')){
+   if(!voiceField(input)||input.dataset.voiceReady||input.closest('.gx-check-translation-field'))continue;
+   input.dataset.voiceReady='1';
+   const bar=document.createElement('span');bar.className='gx-voice-row';
+   const b=document.createElement('button');b.type='button';b.className='button-lite gx-one-voice';b.textContent='🎙 मराठी बोला';b.setAttribute('aria-label','मराठी बोलून या रकान्यात लिहा');b.setAttribute('aria-pressed','false');
+   const status=document.createElement('small');status.className='gx-voice-status';status.setAttribute('role','status');
+   bar.append(b,status);input.after(bar);
+   if(!Recognition){b.disabled=true;status.textContent='या ब्राउझरमध्ये आवाज ओळख नाही. Chrome किंवा कीबोर्ड वापरा.';continue;}
+   status.textContent='माईक दाबून बोला. ब्राउझर आवाज ओळखण्यासाठी ऑनलाइन सेवा वापरू शकतो.';
+   b.onclick=()=>{
+    if(active?.input===input){try{active.rec.stop();}catch{}return;}
+    if(active){const previous=active;active=null;try{previous.rec.abort();}catch{}previous.b.textContent='🎙 मराठी बोला';previous.b.setAttribute('aria-pressed','false');previous.status.textContent='आवाज ओळख थांबवली.';}
+    let rec;try{rec=new Recognition();}catch{status.textContent=voiceError('service-not-allowed');return;}
+    const session={rec,input,b,status};active=session;let gotResult=false,hadError=false;
+    rec.lang='mr-IN';rec.interimResults=false;rec.continuous=false;rec.maxAlternatives=1;
+    const finish=()=>{b.textContent='🎙 मराठी बोला';b.setAttribute('aria-pressed','false');if(active===session)active=null;};
+    rec.onstart=()=>{if(active!==session)return;status.textContent='ऐकत आहे… मराठीत बोला.';b.textContent='■ थांबवा';b.setAttribute('aria-pressed','true');};
+    rec.onresult=e=>{
+     if(active!==session||!input.isConnected)return;
+     const transcript=Array.from(e.results).slice(e.resultIndex||0).filter(r=>r.isFinal!==false).map(r=>r[0]?.transcript||'').join(' ').trim();
+     if(!transcript)return;
+     const start=input.selectionStart??input.value.length,end=input.selectionEnd??start;
+     const prefix=input.value.slice(0,start),suffix=input.value.slice(end),insert=(prefix&&!/\s$/.test(prefix)?' ':'')+transcript+(suffix&&!/^\s/.test(suffix)?' ':'');
+     const value=prefix+insert+suffix;if(input.maxLength>=0&&value.length>input.maxLength){hadError=true;status.textContent='मजकूराची मर्यादा ओलांडली. थोडा कमी मजकूर बोला.';return;}
+     input.value=value;gotResult=true;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));status.textContent='✓ मजकूर लिहिला — जतन करा.';
+    };
+    rec.onerror=e=>{if(active!==session)return;hadError=true;status.textContent=voiceError(e.error);finish();};
+    rec.onend=()=>{if(active!==session)return;if(!gotResult&&!hadError)status.textContent='आवाज थांबला. पुन्हा बोलण्यासाठी माईक दाबा.';finish();};
+    b.textContent='■ थांबवा';b.setAttribute('aria-pressed','true');status.textContent='मायक्रोफोन सुरू करत आहे…';
+    try{rec.start();}catch{status.textContent=voiceError('not-allowed');finish();}
+   };
   }
  }
+ // Abort when SPA navigation removes the active field. Never keep recording.
+ if(globalThis.MutationObserver){const marker=root.firstElementChild;const observer=new MutationObserver(()=>{if(!marker?.isConnected){if(active){try{active.rec.abort();}catch{}active=null;}observer.disconnect();}});observer.observe(root,{childList:true,subtree:true});}
 }
 // Optional crop path: select a local photo, adjust the crop, and then hand the
 // resulting image back to the existing upload input. Original upload remains available.

@@ -1,9 +1,10 @@
+import {createSaveGuard} from './save-guard.js?v=1';
 import {applySectionTabs} from './section-visibility.js?v=6.11.6-officials';
-import {attachDraftRecovery,attachVoiceTyping,attachCropControls} from './oneclick.js?v=2';
-import {mountVisual,embeddedEditor} from './visual-editor.js?v=6.11.6-officials';
+import {attachDraftRecovery,attachVoiceTyping,attachCropControls} from './oneclick.js?v=6.11.8-save';
+import {mountVisual,embeddedEditor} from './visual-editor.js?v=6.11.8-save';
 import {api,accessRole,getSession} from './data.js?v=6.11.0-oneclick';
 const renderPublic=async(...args)=>(await import('./public.js?v=6.11.6-officials')).renderPublic(...args);
-import {renderAdmin,submitAdminForm,adminAction,imageUpload,documentUpload,excelUpload} from './admin.js?v=6.11.7-user';
+import {renderAdmin,submitAdminForm,adminAction,imageUpload,documentUpload,excelUpload} from './admin.js?v=6.11.8-save';
 import {previewCSV} from './admin-experience.js?v=6.9.3';
 import {esc,notif} from './utils.js?v=6.9.3';
 
@@ -98,7 +99,22 @@ export function startupDeadline(task,label,ms){
 }
 const getRoute=()=>decodeURI(location.pathname).split('/').filter(Boolean);
 
-function navigate(url){if(!url)return;history.pushState({},'',url);window.scrollTo(0,0);render();}
+// One shared gate for standalone pages, visual-editor frames and top-level exits.
+const saveGuard=createSaveGuard(app,{save:saveAdmin,lang:()=>lang,onState:state=>{
+ if(embeddedEditor())window.parent.postMessage({type:'gramos-save-state',...state},location.origin);
+}});
+window.gramosSaveGuard=saveGuard;
+const childGuard=()=>{try{return app.querySelector('[data-visual-edit]')?.contentWindow?.gramosSaveGuard;}catch{return null;}};
+async function mayNavigate(){if(!await saveGuard.request())return false;const child=childGuard();return !child||await child.request();}
+let renderedURL=location.pathname+location.search+location.hash;
+function navigateNow(url){if(!url)return;history.pushState({},'',url);renderedURL=location.pathname+location.search+location.hash;window.scrollTo(0,0);render();}
+async function navigate(url){if(url&&await mayNavigate())navigateNow(url);}
+window.addEventListener('beforeunload',e=>{
+ const a=saveGuard.state(),b=childGuard()?.state();
+ if(a.dirty||a.pending||b?.dirty||b?.pending){e.preventDefault();e.returnValue='';}
+});
+app.addEventListener('input',()=>saveGuard.update());
+app.addEventListener('change',()=>saveGuard.update());
 async function render(){
  const run=++pendingRender;
  clearInterval(inboxTimer);inboxTimer=null;
@@ -259,7 +275,17 @@ async function render(){
        draft.classList.remove('btn','btn-dark');draft.classList.add('button-lite');draft.textContent=lang==='mr'?'मसुदा जतन करा':'Save draft';
        publish.classList.remove('button-lite');publish.classList.add('btn','btn-dark');publish.textContent=lang==='mr'?'जतन करा व प्रकाशित करा':'Save & publish';
      }
-     try{attachDraftRecovery(app,session?.user?.id);attachVoiceTyping(app);attachCropControls(app);}catch(error){console.warn('Optional editing helpers unavailable',error);}
+     for(const setup of [()=>attachDraftRecovery(app,session?.user?.id),()=>attachVoiceTyping(app),()=>attachCropControls(app)])try{setup();}catch(error){console.warn('Optional editing helper unavailable',error);}
+     // Ordering selectors formerly lived outside a form and could be lost
+     // without a warning. Preserve their layout, using a tracked submit instead.
+     for(const row of app.querySelectorAll('div.gx-simple-order')){
+       const select=row.querySelector('select'),button=row.querySelector('button[data-action="simple-order"]');
+       if(!select||!button)continue;
+       const form=document.createElement('form');form.className=row.className;form.dataset.form='inlineOrderForm';
+       select.name='position';button.type='submit';delete button.dataset.action;
+       row.before(form);form.append(...row.childNodes);row.remove();
+     }
+     saveGuard.mount();
    }
    // Keep private editor previews private while navigating within the same village.
    if(currentRoute[0]==='v'&&new URLSearchParams(location.search).get('preview')==='1'){
@@ -395,18 +421,27 @@ app.addEventListener('click',async e=>{
      startReveals();
      return;
    }
-   if(action==='set-nav-language'){const selected=actionButton.dataset.lang;if(!['mr','en'].includes(selected))return;lang=selected;saveLanguage(lang);render();return;}
-   if(action==='lang'){lang=lang==='mr'?'en':'mr';saveLanguage(lang);render();return;}
-   try{actionButton.disabled=true;await adminAction(actionButton,currentRoute,role,navigate,render);if(embeddedEditor()&&['item-status','carousel-order','simple-order','delete-item','restore-item','site-status','publish-site-draft','discard-site-draft'].includes(action))window.parent.postMessage('gramos-visual-saved',location.origin);}
-   catch(error){notif(error.message||'Action failed',true);}
-   finally{if(actionButton.isConnected)actionButton.disabled=false;}
+   if(action==='set-nav-language'){if(!await mayNavigate())return;const selected=actionButton.dataset.lang;if(!['mr','en'].includes(selected))return;lang=selected;saveLanguage(lang);render();return;}
+   if(action==='lang'){if(!await mayNavigate())return;lang=lang==='mr'?'en':'mr';saveLanguage(lang);render();return;}
+   const localAction=/^(section-(up|down|add|remove)|footer-logo-(add|remove|up|down)|nav-logo-reset|gx65-use-reference-photo|preview-refresh|copy-seo-link|view-attachment|domain-test|gx-csv-template|export-clients-(csv|xlsx))$/.test(action||'');
+   if(saveGuard.state().pending){saveGuard.notice('जतन / अपलोड पूर्ण होईपर्यंत थांबा.');return;}
+   if(!localAction&&!await mayNavigate())return;
+   const editForm=actionButton.closest('form');let failed=false;
+   const remoteAction=!localAction||action==='gx65-use-reference-photo';
+   if(remoteAction){saveGuard.begin(editForm);if(!localAction)app.inert=true;}
+   let actionDestination=null,actionRedraw=false;
+   try{actionButton.disabled=true;await adminAction(actionButton,currentRoute,role,url=>{actionDestination=url;},()=>{actionRedraw=true;});if(embeddedEditor()&&['item-status','carousel-order','simple-order','delete-item','restore-item','site-status','publish-site-draft','discard-site-draft'].includes(action))window.parent.postMessage('gramos-visual-saved',location.origin);}
+   catch(error){failed=true;notif(error.message||'Action failed',true);}
+   finally{if(actionButton.isConnected)actionButton.disabled=false;if(remoteAction){app.inert=false;saveGuard.end(editForm,{failed:failed&&!!editForm});}else saveGuard.update();}
+   if(!failed){if(actionDestination)navigateNow(actionDestination);else if(actionRedraw)render();}
    return;
  }
  const mobile=e.target.closest('#mobileMenu');
  if(mobile){document.getElementById('publicNavItems')?.classList.toggle('nav-open');return;}
  const a=e.target.closest('a[href]');
  if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target==='_blank'||a.hasAttribute('download'))return;
- const url=new URL(a.href,location.origin);if(url.origin!==location.origin)return;
+ const url=new URL(a.href,location.origin);
+ if(url.origin!==location.origin){if(currentRoute[0]!=='admin')return;e.preventDefault();if(await mayNavigate())location.assign(url.href);return;}
  e.preventDefault();if(location.pathname.startsWith('/demo')&&!url.pathname.startsWith('/demo')){location.assign(url.href);return;}navigate(url.pathname+url.search+url.hash);
 });
 
@@ -457,30 +492,60 @@ app.addEventListener('change',async e=>{
    try{await previewCSV(e.target);}catch(error){notif(error.message||'CSV could not be opened',true);}
  }else if(e.target.matches('input[data-image-input]')){
    const input=e.target,status=input.closest('label')?.nextElementSibling;
-   try{if(!input.files?.length)return;if(status?.matches('.gx62-file-status'))status.textContent='फोटो अपलोड होत आहे…';await imageUpload(input);if(status?.matches('.gx62-file-status'))status.textContent='✓ फोटो अपलोड झाला — वेबसाइटवर दाखवण्यासाठी जतन करा';}
+   if(!input.files?.length)return;const form=input.closest('form');saveGuard.begin(form);
+   try{if(status?.matches('.gx62-file-status'))status.textContent='फोटो अपलोड होत आहे…';await imageUpload(input);if(status?.matches('.gx62-file-status'))status.textContent='✓ फोटो अपलोड झाला — वेबसाइटवर दाखवण्यासाठी जतन करा';}
    catch(error){if(status?.matches('.gx62-file-status'))status.textContent=lang==='mr'?'अपलोड अयशस्वी — पुन्हा प्रयत्न करा':'Upload failed — try again';notif(error.message||'Upload failed',true);}
+   finally{saveGuard.end(form);}
  }else if(e.target.matches('input[data-excel-input]')){
-   try{await excelUpload(e.target);}catch(error){notif(error.message||'Excel upload failed',true);}
+   await trackedDocumentUpload(e.target,excelUpload,'Excel upload failed');
  }else if(e.target.matches('input[data-document-input]')){
-   try{await documentUpload(e.target);}catch(error){notif(error.message||'PDF upload failed',true);}
+   await trackedDocumentUpload(e.target,documentUpload,'PDF upload failed');
  }
 });
 
+async function trackedDocumentUpload(input,upload,message){
+ if(!input.files?.length)return;
+ const form=input.closest('form');delete input.dataset.uploadFailed;input.dataset.uploading='true';saveGuard.begin(form);
+ try{await upload(input);}catch(error){input.dataset.uploadFailed='true';notif(error.message||message,true);}
+ finally{delete input.dataset.uploading;input.value='';saveGuard.end(form);}
+}
 app.addEventListener('submit',async e=>{
  const form=e.target;
- if(!['userPhotoForm','userGalleryForm','userFactForm','userAboutTextForm','userVillageForm','batchPhotoForm','simpleValueForm','placeholderSettingsForm','sectionVisibilityForm','sectionTextForm','limitedPeopleForm','domainForm','googleVerifyForm','grantSuperAdminForm','navbarBrandingForm','homeForm','footerForm','seoSettingsForm','contactSettingsForm','loginForm','recoverPasswordForm','setPasswordForm','settingsForm','aboutSettingsForm','serviceSettingsForm','projectSettingsForm','schemeSettingsForm','beneficiarySettingsForm','noticeSettingsForm','newsSettingsForm','gallerySettingsForm','createVillageForm','createStaffLoginForm','clientRecordForm','leadershipForm','contentForm','staffAccessForm','visitorForm'].includes(form.dataset.form||form.id))return;
+ if(!['inlineOrderForm','userPhotoForm','userGalleryForm','userFactForm','userAboutTextForm','userVillageForm','batchPhotoForm','simpleValueForm','placeholderSettingsForm','sectionVisibilityForm','sectionTextForm','limitedPeopleForm','domainForm','googleVerifyForm','grantSuperAdminForm','navbarBrandingForm','homeForm','footerForm','seoSettingsForm','contactSettingsForm','loginForm','recoverPasswordForm','setPasswordForm','settingsForm','aboutSettingsForm','serviceSettingsForm','projectSettingsForm','schemeSettingsForm','beneficiarySettingsForm','noticeSettingsForm','newsSettingsForm','gallerySettingsForm','createVillageForm','createStaffLoginForm','clientRecordForm','leadershipForm','contentForm','staffAccessForm','visitorForm'].includes(form.dataset.form||form.id))return;
  e.preventDefault();
- if(form.querySelector('[data-upload-failed="true"]')){notif('फोटो अपलोड अयशस्वी. पुन्हा फोटो निवडा किंवा फोटो काढा.',true);return;}
- if(form.querySelector('[data-uploading="true"]')){notif('Image upload is still in progress. Save after it finishes.',true);return;}
- const button=e.submitter||form.querySelector('[type="submit"]');if(button?.disabled)return;
- form.dataset.saveMode=e.submitter?.dataset.saveMode||'publish';
- const submitButtons=[...form.querySelectorAll('[type="submit"]')];submitButtons.forEach(x=>x.disabled=true);
- try{
-   if(form.id==='visitorForm')await sendSubmission(form);
-   else {await submitAdminForm(form,currentRoute,role,navigate,render);form.dispatchEvent(new Event('gramos-save-complete'));if(embeddedEditor())window.parent.postMessage('gramos-visual-saved',location.origin);}
- }catch(error){const status=form.querySelector('[data-form-status]');if(status)status.textContent=error?.message||'Submission failed';notif(error?.message||'Something went wrong',true);}
- finally{submitButtons.forEach(x=>{if(x.isConnected)x.disabled=false;});}
+ if(form.id==='visitorForm'){const buttons=[...form.querySelectorAll('[type=submit]')];if(buttons.some(b=>b.disabled))return;buttons.forEach(b=>b.disabled=true);try{await sendSubmission(form);}catch(error){notif(error.message||'Submission failed',true);}finally{buttons.forEach(b=>b.disabled=false);}return;}
+ await saveAdmin(form,e.submitter||form.querySelector('[type="submit"]'));
 });
+// Save callback deliberately holds any requested rerender/navigation until success
+// is confirmed; other edited forms must never disappear when one form saves.
+async function saveAdmin(form,button,{leaving=false}={}){
+ if(!form.isConnected||button?.disabled||form.dataset.saving==='true')return false;
+ if(saveGuard.state().pending){saveGuard.notice('जतन / अपलोड पूर्ण होईपर्यंत थांबा.');return false;}
+ if(form.querySelector('[data-upload-failed="true"]')){notif('फाइल अपलोड अयशस्वी. पुन्हा निवडा किंवा काढा.',true);saveGuard.update();return false;}
+ if(form.querySelector('[data-uploading="true"]')){notif('अपलोड पूर्ण होईपर्यंत थांबा.',true);return false;}
+ form.dataset.saveMode=button?.dataset.saveMode||'publish';
+ const submitButtons=[...form.querySelectorAll('[type="submit"]')],oldDisabled=submitButtons.map(b=>b.disabled);
+ form.dataset.saving='true';saveGuard.begin(form);form.inert=true;submitButtons.forEach(x=>x.disabled=true);
+ let destination=null,redraw=false,success=false,failed=false;
+ try{
+   const result=form.dataset.form==='inlineOrderForm'
+     ?await adminAction({dataset:{...button.dataset,action:'simple-order'},closest:selector=>button.closest(selector)},currentRoute,role,url=>{destination=url;},()=>{redraw=true;})
+     :await submitAdminForm(form,currentRoute,role,url=>{destination=url;},()=>{redraw=true;});
+   if(result===false)return false;
+   success=true;form.dispatchEvent(new Event('gramos-save-complete'));
+ }catch(error){failed=true;const status=form.querySelector('[data-form-status]');if(status)status.textContent=error?.message||'Submission failed';notif(error?.message||'Something went wrong',true);}
+ finally{
+   form.inert=false;delete form.dataset.saving;submitButtons.forEach((x,i)=>{if(x.isConnected)x.disabled=oldDisabled[i];});saveGuard.end(form,{success,failed});
+ }
+ if(!success)return false;
+ if(embeddedEditor())window.parent.postMessage('gramos-visual-saved',location.origin);
+ if((destination||redraw)&&(leaving||saveGuard.state().dirty||saveGuard.state().pending))saveGuard.lockSaved(form);
+ if(!leaving){
+  if(saveGuard.state().dirty||saveGuard.state().pending){if(destination||redraw)saveGuard.notice('इतर बदल अजून जतन झालेले नाहीत. / Other changes are still unsaved.');}
+  else if(destination)navigateNow(destination);else if(redraw)render();
+ }
+ return true;
+}
 
 function fileAsBase64(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(new Error('Cannot read attachment'));reader.onload=()=>resolve(String(reader.result).split(',')[1]||'');reader.readAsDataURL(file);});}
 async function sendSubmission(form){
@@ -512,5 +577,14 @@ async function initTurnstile(){
  catch(error){mount.textContent='Security verification failed to load. Please refresh the page.';}
 }
 
-window.addEventListener('popstate',render);
+let checkingBack=false;
+window.addEventListener('popstate',async()=>{
+ if(checkingBack)return;
+ const next=location.pathname+location.search+location.hash;
+ if(next===renderedURL)return;
+ const own=saveGuard.state(),child=childGuard()?.state();
+ if(!own.dirty&&!own.pending&&!child?.dirty&&!child?.pending){renderedURL=next;render();return;}
+ checkingBack=true;history.pushState({},'',renderedURL);
+ try{if(await mayNavigate()){history.replaceState({},'',next);renderedURL=next;render();}}finally{checkingBack=false;}
+});
 export const initialRender=render();
